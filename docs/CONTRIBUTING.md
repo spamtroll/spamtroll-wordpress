@@ -120,6 +120,15 @@ something 0.9.3 does not do:
 | `Spamtroll_Scanner::carries_verdict()` | `CheckSpamResponse::hasVerdict()` |
 | the `try`/`catch` around `checkSpam()` | `Client::checkSpamOrHam()`, which never throws |
 | `Spamtroll_Feedback`'s hand-rolled POST | `Client::submitFeedback()` / `trySubmitFeedback()` with `FeedbackRequest` |
+| the API-side half of `Spamtroll_Verdict::REASON_*` | `CheckSpamResponse::getSkipCategory()` (closed set; switch on it, log `getSkipReason()`) |
+
+`REASON_*` shrinks rather than disappears. The reasons that describe this
+site rather than the API — `bypassed`, `empty_content`, `breaker_open` —
+name paths where the SDK is never called, so no SDK value can carry them.
+Check that the API-side reasons still map one-to-one onto whatever
+`getSkipCategory()` ships with before collapsing them: the mapping is only
+worth having if each category still selects a distinct action here (a
+circuit kind, a health state, whether the notice is loud).
 
 **Keep.** `Spamtroll_Circuit_Breaker` is entirely outside the SDK.
 `get_last_headers()` stays too: `Client::dispatch()` still collapses a
