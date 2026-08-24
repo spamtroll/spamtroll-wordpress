@@ -132,6 +132,7 @@ the category; the rest do not map at all:
 | `AUTH_ERROR` (401), `FORBIDDEN` (403) | `auth` |
 | `QUOTA` | `quota` |
 | `RATE_LIMITED` | `rate_limit` |
+| `REDIRECTED` (3xx) | `redirected` |
 | `API_ERROR` (400, 404, 422) | `rejected` |
 | `NO_VERDICT` | `no_verdict` |
 | `TRANSPORT_ERROR` | `transport` |

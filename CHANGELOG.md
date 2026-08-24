@@ -42,6 +42,14 @@ here was to keep that true while fixing what sat around it.
 - Forwarded IP headers (`X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP`)
   are read only when the operator has confirmed the site is behind a trusted
   proxy, and every address is validated with `FILTER_VALIDATE_IP`.
+- **A redirecting API URL is named as one.** Refusing to follow redirects
+  made a 3xx a reachable outcome for the first time, and it arrived as
+  "unexpected answer from the API" — true and useless. It is in fact the one
+  failure that is both permanent and fixable by the person reading the
+  notice: the configured URL is almost always `http://` where `https://`
+  belongs. It now has its own verdict reason, opens the circuit on the first
+  occurrence rather than after three (the setting will answer identically
+  forever), and raises a notice naming the field to edit.
 - **The API key can no longer leave the host it was issued for.**
   `wp_remote_request()` follows five redirects by default and Requests
   replays the request headers on every hop, `X-API-Key` included — so a

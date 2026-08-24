@@ -49,6 +49,17 @@ final class Spamtroll_Circuit_Breaker
     public const KIND_TRANSPORT = 'transport';
 
     /**
+     * The site is pointed at the wrong URL.
+     *
+     * Its own kind rather than a transport failure, because it is neither
+     * transient nor anybody's outage: the setting is wrong and will answer
+     * identically forever until a human edits it. Counting it towards the
+     * three-strike transport rule would mean paying for three round trips
+     * to learn something the first one already settled.
+     */
+    public const KIND_CONFIG = 'config';
+
+    /**
      * How long each failure kind keeps the circuit open, in seconds.
      *
      * @var array<string, int>
@@ -58,6 +69,7 @@ final class Spamtroll_Circuit_Breaker
         self::KIND_AUTH => 300,
         self::KIND_QUOTA => 900,
         self::KIND_TRANSPORT => 300,
+        self::KIND_CONFIG => 300,
     ];
 
     /**

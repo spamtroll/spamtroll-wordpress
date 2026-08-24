@@ -54,6 +54,7 @@ final class Spamtroll_Verdict
     public const REASON_RATE_LIMITED = 'rate_limited';
     public const REASON_AUTH_ERROR = 'auth_error';
     public const REASON_FORBIDDEN = 'forbidden';
+    public const REASON_REDIRECTED = 'redirected';
     public const REASON_API_ERROR = 'api_error';
     public const REASON_TRANSPORT_ERROR = 'transport_error';
     public const REASON_NO_VERDICT = 'no_verdict';

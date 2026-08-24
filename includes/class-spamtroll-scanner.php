@@ -377,6 +377,16 @@ class Spamtroll_Scanner
             return $this->fail(Spamtroll_Verdict::REASON_AUTH_ERROR, Spamtroll_Circuit_Breaker::KIND_AUTH, 401, self::error_text($response));
         }
 
+        // A redirect, now that the transport refuses to follow one. This is
+        // the one failure that is both permanent and fixable by the person
+        // reading the notice: it means the configured API URL answers with a
+        // 3xx, which in practice is http:// where https:// belongs. Naming it
+        // separately is the difference between "unexpected answer from the
+        // API" — true, useless — and telling them which field to edit.
+        if ($response->httpCode >= 300 && $response->httpCode < 400) {
+            return $this->fail(Spamtroll_Verdict::REASON_REDIRECTED, Spamtroll_Circuit_Breaker::KIND_CONFIG, $response->httpCode, self::error_text($response));
+        }
+
         if (! $response->success) {
             return $this->fail(Spamtroll_Verdict::REASON_API_ERROR, Spamtroll_Circuit_Breaker::KIND_TRANSPORT, $response->httpCode, self::error_text($response));
         }

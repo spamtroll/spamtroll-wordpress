@@ -38,6 +38,7 @@ final class Spamtroll_Health
     public const STATE_FORBIDDEN = 'forbidden';
     public const STATE_RATE_LIMITED = 'rate_limited';
     public const STATE_QUOTA = 'quota';
+    public const STATE_REDIRECTED = 'redirected';
     public const STATE_API_ERROR = 'api_error';
     public const STATE_TRANSPORT = 'transport';
 
@@ -56,6 +57,7 @@ final class Spamtroll_Health
         Spamtroll_Verdict::REASON_FORBIDDEN => self::STATE_FORBIDDEN,
         Spamtroll_Verdict::REASON_RATE_LIMITED => self::STATE_RATE_LIMITED,
         Spamtroll_Verdict::REASON_QUOTA => self::STATE_QUOTA,
+        Spamtroll_Verdict::REASON_REDIRECTED => self::STATE_REDIRECTED,
         Spamtroll_Verdict::REASON_API_ERROR => self::STATE_API_ERROR,
         Spamtroll_Verdict::REASON_NO_VERDICT => self::STATE_API_ERROR,
         Spamtroll_Verdict::REASON_TRANSPORT_ERROR => self::STATE_TRANSPORT,
@@ -69,7 +71,7 @@ final class Spamtroll_Health
      *
      * @var list<string>
      */
-    private const LOUD_STATES = [ self::STATE_AUTH, self::STATE_FORBIDDEN, self::STATE_TRANSPORT ];
+    private const LOUD_STATES = [ self::STATE_AUTH, self::STATE_FORBIDDEN, self::STATE_REDIRECTED, self::STATE_TRANSPORT ];
 
     public function init(): void
     {
@@ -175,6 +177,12 @@ final class Spamtroll_Health
                     'severity' => 'warning',
                     'title' => __('Spamtroll has used up the scan quota', 'spamtroll'),
                     'body' => __('Messages are being allowed through without a spam check until the quota resets.', 'spamtroll'),
+                ];
+            case self::STATE_REDIRECTED:
+                return [
+                    'severity' => 'error',
+                    'title' => __('Spamtroll is not scanning: the API URL redirects somewhere else', 'spamtroll'),
+                    'body' => __('The address under Advanced → API URL answered with a redirect instead of a scan, and this plugin does not follow redirects — following one would send your API key to whatever host answered. Almost always the URL is http:// where it should be https://, or is missing or has an extra trailing segment. Fix it on the Spamtroll settings screen and press Test Connection.', 'spamtroll'),
                 ];
             case self::STATE_TRANSPORT:
                 return [
