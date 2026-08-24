@@ -122,13 +122,34 @@ something 0.9.3 does not do:
 | `Spamtroll_Feedback`'s hand-rolled POST | `Client::submitFeedback()` / `trySubmitFeedback()` with `FeedbackRequest` |
 | the API-side half of `Spamtroll_Verdict::REASON_*` | `CheckSpamResponse::getSkipCategory()` (closed set; switch on it, log `getSkipReason()`) |
 
-`REASON_*` shrinks rather than disappears. The reasons that describe this
-site rather than the API — `bypassed`, `empty_content`, `breaker_open` —
-name paths where the SDK is never called, so no SDK value can carry them.
-Check that the API-side reasons still map one-to-one onto whatever
-`getSkipCategory()` ships with before collapsing them: the mapping is only
-worth having if each category still selects a distinct action here (a
-circuit kind, a health state, whether the notice is loud).
+`REASON_*` shrinks rather than disappears. The API-side reasons map onto
+the category; the rest do not map at all:
+
+| `Spamtroll_Verdict::REASON_*` | `getSkipCategory()` |
+|---|---|
+| `SCANNED` | `''` |
+| `NOT_CONFIGURED` | `not_configured` |
+| `AUTH_ERROR` (401), `FORBIDDEN` (403) | `auth` |
+| `QUOTA` | `quota` |
+| `RATE_LIMITED` | `rate_limit` |
+| `API_ERROR` (400, 404, 422) | `rejected` |
+| `NO_VERDICT` | `no_verdict` |
+| `TRANSPORT_ERROR` | `transport` |
+| `BYPASSED`, `EMPTY_CONTENT`, `BREAKER_OPEN` | — the SDK is never called |
+
+Two things to preserve while collapsing.
+
+`AUTH_ERROR` and `FORBIDDEN` share a category, correctly — both take the
+same circuit kind and the same cooldown. They must not be merged *here*,
+because `Spamtroll_Health` gives them different words: a rejected key
+sends the operator to the key field, a disabled platform sends them to
+the dashboard. Switch on the category, then split on the HTTP code for
+the wording.
+
+`BREAKER_OPEN` must stay distinguishable from `transport`. "The circuit
+is open" and "the API is down" look identical in a log and mean opposite
+things — the first says this plugin decided not to call, which is the
+only evidence the breaker is working at all.
 
 **Keep.** `Spamtroll_Circuit_Breaker` is entirely outside the SDK.
 `get_last_headers()` stays too: `Client::dispatch()` still collapses a
