@@ -27,7 +27,7 @@ if (! defined('ABSPATH')) {
  * The round trips buy nothing even when they succeed at failing: a revoked
  * key means every scan waits for a 401 it will get again, a 429 means the
  * site keeps feeding the very limiter that is rejecting it, and an exhausted
- * daily quota means hours of pointless requests. The scan fails open in all
+ * scan quota can lead to repeated pointless requests. The scan fails open in all
  * three cases, so the only thing repeating it produces is delay.
  *
  * Stored in a non-autoloaded option rather than a transient on purpose: a
