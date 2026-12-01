@@ -35,7 +35,7 @@ class Spamtroll_Scanner
      * How long a verdict is reused for an identical submission.
      *
      * Short on purpose. The cache exists to stop a bot replaying the same
-     * payload from burning the site's daily quota, not to remember verdicts:
+     * payload from burning the site's scan quota, not to remember verdicts:
      * the backend re-scores continuously, and a stale `safe` is a hole.
      */
     public const CACHE_TTL = 300;
@@ -536,7 +536,7 @@ class Spamtroll_Scanner
     }
 
     /**
-     * True when the API returned 402 — the account ran out of daily scans.
+     * True when the API returned 402 — the account ran out of scan allowance.
      */
     private static function is_quota_exceeded(CheckSpamResponse $response): bool
     {
@@ -599,7 +599,7 @@ class Spamtroll_Scanner
     /**
      * Record a quota-exhausted scan in the rolling 30-day local log so the
      * settings screen can show "X messages were left unscanned because you
-     * hit your daily limit — upgrade your plan".
+     * reached your scan quota".
      *
      * Storage: a single wp_options entry keyed `spamtroll_quota_skipped_log`,
      * shape `[ "YYYY-MM-DD" => count, … ]` plus a `last_usage` block. Pruned

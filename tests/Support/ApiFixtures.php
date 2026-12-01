@@ -100,7 +100,7 @@ final class ApiFixtures
             'success' => false,
             'error' => [
                 'code' => 'QUOTA_EXCEEDED',
-                'message' => 'Daily scan limit reached. Upgrade your plan at /dashboard/billing.',
+                'message' => 'Scan limit reached. Upgrade your plan at /dashboard/billing.',
                 'usage' => [
                     'current' => 200,
                     'limit' => 200,

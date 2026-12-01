@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Plugin Name: Spamtroll Anti-Spam
  * Plugin URI:  https://spamtroll.io
  * Description: Real-time spam detection for comments and registrations powered by the Spamtroll API.
- * Version:     0.2.1
+ * Version:     0.2.2
  * Author:      Spamtroll
  * Author URI:  https://spamtroll.io
  * License:     MIT
@@ -26,7 +26,7 @@ if (! defined('ABSPATH')) {
 /**
  * Plugin version.
  */
-define('SPAMTROLL_VERSION', '0.2.1');
+define('SPAMTROLL_VERSION', '0.2.2');
 
 /**
  * Plugin directory path (with trailing slash).

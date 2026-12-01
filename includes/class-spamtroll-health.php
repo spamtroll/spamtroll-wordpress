@@ -173,7 +173,7 @@ final class Spamtroll_Health
             case self::STATE_QUOTA:
                 return [
                     'severity' => 'warning',
-                    'title' => __('Spamtroll has used up today\'s scan quota', 'spamtroll'),
+                    'title' => __('Spamtroll has used up the scan quota', 'spamtroll'),
                     'body' => __('Messages are being allowed through without a spam check until the quota resets.', 'spamtroll'),
                 ];
             case self::STATE_TRANSPORT:

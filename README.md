@@ -6,6 +6,11 @@
 
 Real-time spam detection for WordPress comments and user registrations, powered by the [Spamtroll API](https://spamtroll.io).
 
+## Scan limits
+
+See [Limits and quotas](https://spamtroll.io/faq#limits) for current scan allowances, reset times and
+request limits.
+
 ## Features
 
 - **Comment scanning** — automatically checks incoming comments for spam using the Spamtroll API
@@ -125,7 +130,7 @@ Each log entry shows the date, content type, IP address, status, spam score, act
 2. The API answers with a verdict — **blocked**, **suspicious** or **safe** — plus the raw score, the detection symbols and the threat categories
 3. The sensitivity preset turns that verdict into an action: mark as spam, hold for moderation, or publish
 4. The result is logged to the database for review, and the identifier of the scan is kept so a moderator's later correction can be fed back
-5. Identical resubmissions from the same address reuse the verdict for five minutes, so a bot replaying one payload does not burn the daily quota
+5. Identical resubmissions from the same address reuse the verdict for five minutes, so a bot replaying one payload does not burn the scan quota
 
 If the API is unreachable or returns an error, the content is **always allowed
 through** (fail-open), so legitimate users are never blocked by connectivity
