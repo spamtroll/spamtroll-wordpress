@@ -30,7 +30,7 @@ request limits.
 
 - WordPress 6.0 or higher
 - PHP 8.2 or higher (the plugin refuses to load on anything older and says so in wp-admin)
-- A Spamtroll API key ([get one at spamtroll.io](https://spamtroll.io))
+- A WordPress platform API key from the [Spamtroll setup wizard](https://spamtroll.io/dashboard/setup)
 
 ## Installation
 
@@ -44,7 +44,7 @@ request limits.
 ### Manual Installation (FTP/File Manager)
 
 1. Download and extract the latest release
-2. Upload the `spamtroll-wordpress` folder to `/wp-content/plugins/`
+2. Upload the extracted `spamtroll/` folder to `wp-content/plugins/`. Check that `wp-content/plugins/spamtroll/spamtroll.php` exists.
 3. In your WordPress admin panel, go to **Plugins**
 4. Find **Spamtroll Anti-Spam** in the list and click **Activate**
 
@@ -52,14 +52,18 @@ request limits.
 
 ```bash
 cd /path/to/wordpress/wp-content/plugins
-git clone https://github.com/spamtroll/spamtroll-wordpress.git
+git clone https://github.com/spamtroll/spamtroll-wordpress.git spamtroll
+cd spamtroll
+composer install --no-dev --optimize-autoloader
 ```
 
 Then activate the plugin in your WordPress admin panel under **Plugins**.
 
 ## Configuration
 
-After activation, navigate to **Spamtroll → Settings** in your WordPress admin sidebar.
+Open **Spamtroll → Settings** in the WordPress admin sidebar. Paste the platform
+API key, select **Enable Plugin**, and click **Save Changes**. Use **Test
+Connection** to check the saved key and API URL.
 
 ### 1. API Configuration
 
@@ -112,6 +116,18 @@ role means exactly that: nobody bypasses the scan.
 Only tick **Behind a proxy or CDN** if the site really is behind one. Anyone
 can send those headers, so on a directly exposed site it would let a spammer
 choose their own reputation.
+
+## Verify the first scan
+
+Post a benign comment while signed out or as a user whose role is not on the
+bypass list. Look for that comment in **Spamtroll → Logs** and a first scan in
+the Spamtroll dashboard. To verify registration protection, submit a test
+registration while signed out and check the same log.
+
+WordPress moderators can mark comments as spam and restore them in **Comments**.
+When feedback is enabled, the plugin queues the first correction for each
+scanned comment through WP-Cron. If **Not Spam** moves a comment to Pending,
+approve it to send a ham verdict.
 
 ## Viewing Logs
 
