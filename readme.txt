@@ -12,7 +12,7 @@ Real-time spam detection for comments and user registrations, powered by the Spa
 
 == Description ==
 
-Spamtroll checks incoming comments and registrations against the Spamtroll API and acts on the verdict it gets back: mark as spam, hold for moderation, or publish. The scoring happens on the server side, where it can see traffic across every site using the service, so the thresholds you set for your platform in the Spamtroll dashboard are the thresholds this plugin enforces.
+Spamtroll checks WordPress comments and user registrations for spam. Scanning is on by default and starts after you save your Spamtroll API key in WordPress. The API uses the spam thresholds you set in your Spamtroll dashboard. WordPress uses the result to mark comments as spam, hold them for review, or process them as usual.
 
 = What it does =
 
@@ -32,7 +32,7 @@ A latency budget caps how long a visitor can be kept waiting, and a circuit brea
 
 == External services ==
 
-This plugin uses the Spamtroll API at `https://api.spamtroll.io` or a self-hosted instance you configure. Scanning is enabled by default and starts after a site administrator saves a Spamtroll API key.
+This plugin uses the Spamtroll API at `https://api.spamtroll.io` or a self-hosted instance you configure. Saving your API key allows WordPress to send visitor data for spam checks.
 
 **What is sent, and when:** when scanning is active and a visitor submits a comment or registers an account, the plugin sends the submitted text, the visitor's IP address, their email address, their chosen username, and a label saying whether this was a comment or a registration.
 
