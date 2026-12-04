@@ -4,7 +4,7 @@ Tags: spam, antispam, comments, registration, moderation
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.2.2
+Stable tag: 1.0.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -71,6 +71,9 @@ Only if you tick **Behind a proxy or CDN** under Advanced. Leave it off otherwis
 Change the spam threshold for your platform in the Spamtroll dashboard. The **Sensitivity** setting here only decides what this site does with the verdict — whether borderline content is published, moderated, or treated as spam.
 
 == Changelog ==
+
+= 1.0.1 =
+* Prepare the first submission to the WordPress.org Plugin Directory.
 
 = 0.2.2 =
 * Link quota notices to the [current Spamtroll limits](https://spamtroll.io/faq#limits).
