@@ -72,7 +72,12 @@ jobs:
           # Through the environment, not string interpolation: a ref reaches
           # the shell as data that way, whatever it happens to contain.
           BASE_REF: ${{ github.base_ref }}
-        run: bash dev/prove-regression.sh "origin/${BASE_REF}"
+        run: |
+          if git diff --quiet "origin/${BASE_REF}...HEAD" -- tests/Regression; then
+            echo "No regression tests changed."
+          else
+            bash dev/prove-regression.sh "origin/${BASE_REF}"
+          fi
 
   qa:
     name: Quality (PHPStan + cs-fixer + peck)
@@ -136,11 +141,12 @@ jobs:
 
   wordpress:
     name: WordPress ${{ matrix.wordpress }} lifecycle and directory checks
+    needs: package
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        wordpress: ['6.0', '7.1.3']
+        wordpress: ['6.0', '7.1.5']
     services:
       mariadb:
         image: mariadb:11
@@ -158,10 +164,13 @@ jobs:
           php-version: '8.2'
           extensions: curl, json, mbstring, mysqli
           coverage: none
-          tools: composer:v2, wp-cli
-      - name: Build and verify release package
-        run: bash dev/build-zip.sh && bash dev/verify-zip.sh
-      - name: Real single-site and multisite lifecycle
+          tools: wp-cli
+      - name: Download the verified release ZIP
+        uses: actions/download-artifact@v4
+        with:
+          name: spamtroll-wordpress
+          path: build
+      - name: WordPress lifecycle and Plugin Check
         env:
           WP_TEST_DB_HOST: 127.0.0.1:3306
           WP_TEST_DB_NAME: spamtroll_qa
@@ -169,3 +178,10 @@ jobs:
           WP_TEST_DB_PASSWORD: qa-only
           WP_VERSION: ${{ matrix.wordpress }}
         run: bash dev/verify-wordpress.sh
+      - name: Upload Plugin Check report
+        if: ${{ always() && hashFiles('build/plugin-check.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-check-wordpress-${{ matrix.wordpress }}
+          path: build/plugin-check.json
+          if-no-files-found: error

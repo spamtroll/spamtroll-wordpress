@@ -3,7 +3,7 @@
 The installable artifact is `build/spamtroll.zip`, built with
 `bash dev/build-zip.sh` and checked with `bash dev/verify-zip.sh`.
 Version 1.0.2 has a matching plugin header and readme stable tag, a PHP 8.2
-minimum, and compatibility verified on WordPress 7.1.3 (readme: `Tested up to: 7.1`).
+minimum, and compatibility verified on WordPress 7.1.5 (readme: `Tested up to: 7.1`).
 Runtime Composer dependencies, their MIT licenses, and the original dependency
 manifests are bundled. Developer tools and Plugin Check are excluded.
 The build preserves checkout dependencies and normalizes timestamps and ZIP
@@ -43,8 +43,12 @@ WP_TEST_DB_HOST=127.0.0.1:3306 WP_TEST_DB_NAME=spamtroll_qa \
 WP_TEST_DB_USER=root WP_TEST_DB_PASSWORD=qa-only bash dev/verify-wordpress.sh
 ```
 
-WordPress Plugin Check 2.1.0 runs on the actual ZIP under WordPress 7.1.3.
-Zero errors are required. Remaining warnings mostly concern custom-table
+CI installs the ZIP produced by the package job and runs
+[WordPress Plugin Check 2.2.0](https://wordpress.org/plugins/plugin-check/) on
+WordPress 7.1.5. WP-CLI loads the checker bootstrap for static and runtime
+checks in new-submission mode. CI reports all findings and attaches the JSON
+report for review. A failed check command, an invalid report, or a reported
+error fails the job. Existing warnings mostly concern custom-table
 queries, read-only admin URL parameters, and conditional `WP_DEBUG` diagnostics;
 they require reviewer context, not a claim of directory approval. The internal
 SDK transport exceptions are intentionally unescaped until the HTML output

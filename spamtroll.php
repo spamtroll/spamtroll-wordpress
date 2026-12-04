@@ -13,7 +13,6 @@ declare(strict_types=1);
  * Text Domain: spamtroll
  * Domain Path: /languages
  * Requires at least: 6.0
- * Tested up to: 7.1
  * Requires PHP: 8.2
  *
  * @package Spamtroll
