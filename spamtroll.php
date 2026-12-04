@@ -3,7 +3,7 @@
 declare(strict_types=1);
 /**
  * Plugin Name: Spamtroll Anti-Spam
- * Plugin URI:  https://spamtroll.io
+ * Plugin URI:  https://spamtroll.io/plugins/wordpress
  * Description: Real-time spam detection for comments and registrations powered by the Spamtroll API.
  * Version:     1.0.2
  * Author:      Spamtroll
