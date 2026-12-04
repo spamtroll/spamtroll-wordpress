@@ -22,9 +22,8 @@ entry ordering; `SOURCE_DATE_EPOCH` can pin the timestamp for exported checkouts
   sends the scan identifier and moderator verdict. No analytics, remote assets,
   or visitor requests are sent solely by activating the plugin.
 - Account terms: https://spamtroll.io/terms; privacy: https://spamtroll.io/privacy.
-- `Contributors: spamtroll` is the intended maintainer handle. The submitting
-  owner must use a WordPress.org account authorized to represent this brand
-  and confirm that handle before upload; no account ownership has been assumed.
+- `Contributors: huanpl` is the WordPress.org username shown for the submitting
+  maintainer. Use the publisher account authorized to represent Spamtroll.
 
 ## Verification
 
@@ -61,6 +60,5 @@ boundary and include targeted comments explaining why they are never page output
 5. After approval, publish the same reviewed files to the assigned SVN repository
    and record the public listing and version.
 
-No directory submission has been sent and no WordPress.org owner session is
-available to this task. Package verification does not constitute directory
-approval. The account-based submission remains the only external prerequisite.
+The publisher submits the verified package for manual review by the WordPress.org
+Plugins Team.

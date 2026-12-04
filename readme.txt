@@ -1,5 +1,5 @@
 === Spamtroll Anti-Spam ===
-Contributors: spamtroll
+Contributors: huanpl
 Tags: spam, antispam, comments, registration, moderation
 Requires at least: 6.0
 Tested up to: 7.1
@@ -13,6 +13,8 @@ Real-time spam detection for comments and user registrations, powered by the Spa
 == Description ==
 
 Spamtroll checks WordPress comments and user registrations for spam. Scanning is on by default and starts after you save your Spamtroll API key in WordPress. The API uses the spam thresholds you set in your Spamtroll dashboard. WordPress uses the result to mark comments as spam, hold them for review, or process them as usual.
+
+For comments, Spamtroll combines IP reputation, Bayesian filtering, and RETVec to spot spam, including text written with lookalike characters. It can use AI for borderline cases. Registration checks use separate account and IP signals.
 
 = What it does =
 
