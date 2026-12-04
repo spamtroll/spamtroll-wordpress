@@ -157,44 +157,44 @@ final class Spamtroll_Health
             case self::STATE_AUTH:
                 return [
                     'severity' => 'error',
-                    'title' => __('Spamtroll is not scanning: the API key was rejected', 'spamtroll'),
-                    'body' => __('The API returned 401 Unauthorized. Comments and registrations are being allowed through without any spam check. Paste a valid key on the Spamtroll settings screen and use Test Connection to confirm it.', 'spamtroll'),
+                    'title' => __('Spamtroll is not scanning: the API key was rejected', 'spamtroll-anti-spam'),
+                    'body' => __('The API returned 401 Unauthorized. Comments and registrations are being allowed through without any spam check. Paste a valid key on the Spamtroll settings screen and use Test Connection to confirm it.', 'spamtroll-anti-spam'),
                 ];
             case self::STATE_FORBIDDEN:
                 return [
                     'severity' => 'error',
-                    'title' => __('Spamtroll is not scanning: access to this platform was refused', 'spamtroll'),
-                    'body' => __('The API returned 403 Forbidden — the account is blocked, or this platform has been switched off in the Spamtroll dashboard. Comments and registrations are being allowed through without any spam check.', 'spamtroll'),
+                    'title' => __('Spamtroll is not scanning: access to this platform was refused', 'spamtroll-anti-spam'),
+                    'body' => __('The API returned 403 Forbidden — the account is blocked, or this platform has been switched off in the Spamtroll dashboard. Comments and registrations are being allowed through without any spam check.', 'spamtroll-anti-spam'),
                 ];
             case self::STATE_RATE_LIMITED:
                 return [
                     'severity' => 'warning',
-                    'title' => __('Spamtroll hit its rate limit', 'spamtroll'),
-                    'body' => __('The API returned 429 Too Many Requests. Scans are paused briefly and content is being allowed through unchecked in the meantime.', 'spamtroll'),
+                    'title' => __('Spamtroll hit its rate limit', 'spamtroll-anti-spam'),
+                    'body' => __('The API returned 429 Too Many Requests. Scans are paused briefly and content is being allowed through unchecked in the meantime.', 'spamtroll-anti-spam'),
                 ];
             case self::STATE_QUOTA:
                 return [
                     'severity' => 'warning',
-                    'title' => __('Spamtroll has used up the scan quota', 'spamtroll'),
-                    'body' => __('Messages are being allowed through without a spam check until the quota resets.', 'spamtroll'),
+                    'title' => __('Spamtroll has used up the scan quota', 'spamtroll-anti-spam'),
+                    'body' => __('Messages are being allowed through without a spam check until the quota resets.', 'spamtroll-anti-spam'),
                 ];
             case self::STATE_REDIRECTED:
                 return [
                     'severity' => 'error',
-                    'title' => __('Spamtroll is not scanning: the API URL redirects somewhere else', 'spamtroll'),
-                    'body' => __('The address under Advanced → API URL answered with a redirect instead of a scan, and this plugin does not follow redirects — following one would send your API key to whatever host answered. Almost always the URL is http:// where it should be https://, or is missing or has an extra trailing segment. Fix it on the Spamtroll settings screen and press Test Connection.', 'spamtroll'),
+                    'title' => __('Spamtroll is not scanning: the API URL redirects somewhere else', 'spamtroll-anti-spam'),
+                    'body' => __('The address under Advanced → API URL answered with a redirect instead of a scan, and this plugin does not follow redirects — following one would send your API key to whatever host answered. Almost always the URL is http:// where it should be https://, or is missing or has an extra trailing segment. Fix it on the Spamtroll settings screen and press Test Connection.', 'spamtroll-anti-spam'),
                 ];
             case self::STATE_TRANSPORT:
                 return [
                     'severity' => 'warning',
-                    'title' => __('Spamtroll cannot reach the API', 'spamtroll'),
-                    'body' => __('The last scan failed to connect or timed out. Content is being allowed through unchecked until the connection recovers.', 'spamtroll'),
+                    'title' => __('Spamtroll cannot reach the API', 'spamtroll-anti-spam'),
+                    'body' => __('The last scan failed to connect or timed out. Content is being allowed through unchecked until the connection recovers.', 'spamtroll-anti-spam'),
                 ];
             case self::STATE_API_ERROR:
                 return [
                     'severity' => 'warning',
-                    'title' => __('Spamtroll got an unexpected answer from the API', 'spamtroll'),
-                    'body' => __('Content is being allowed through unchecked. If this persists, check the Spamtroll status page or contact support.', 'spamtroll'),
+                    'title' => __('Spamtroll got an unexpected answer from the API', 'spamtroll-anti-spam'),
+                    'body' => __('Content is being allowed through unchecked. If this persists, check the Spamtroll status page or contact support.', 'spamtroll-anti-spam'),
                 ];
         }
 
@@ -228,7 +228,7 @@ final class Spamtroll_Health
             sprintf(
                 '<a href="%1$s">%2$s</a>',
                 esc_url(admin_url('admin.php?page=spamtroll')),
-                esc_html__('Open Spamtroll settings', 'spamtroll'),
+                esc_html__('Open Spamtroll settings', 'spamtroll-anti-spam'),
             ),
         );
     }

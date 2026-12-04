@@ -257,7 +257,7 @@ class Spamtroll_Scanner
             }
 
             if ($verdict->is_blocked()) {
-                $errors->add('spamtroll_blocked', __('Registration blocked by spam filter. Please contact the site administrator if you believe this is an error.', 'spamtroll'));
+                $errors->add('spamtroll_blocked', __('Registration blocked by spam filter. Please contact the site administrator if you believe this is an error.', 'spamtroll-anti-spam'));
             }
         } catch (\Throwable $e) {
             self::debug('Unexpected error during registration scan: ' . $e->getMessage());

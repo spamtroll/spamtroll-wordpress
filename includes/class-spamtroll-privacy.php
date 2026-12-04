@@ -57,7 +57,7 @@ final class Spamtroll_Privacy
         }
 
         $exporters[ self::EXPORTER_ID ] = [
-            'exporter_friendly_name' => __('Spamtroll spam scan log', 'spamtroll'),
+            'exporter_friendly_name' => __('Spamtroll spam scan log', 'spamtroll-anti-spam'),
             'callback' => [ $this, 'export' ],
         ];
 
@@ -76,7 +76,7 @@ final class Spamtroll_Privacy
         }
 
         $erasers[ self::ERASER_ID ] = [
-            'eraser_friendly_name' => __('Spamtroll spam scan log', 'spamtroll'),
+            'eraser_friendly_name' => __('Spamtroll spam scan log', 'spamtroll-anti-spam'),
             'callback' => [ $this, 'erase' ],
         ];
 
@@ -98,7 +98,7 @@ final class Spamtroll_Privacy
 
             $data[] = [
                 'group_id' => self::GROUP_ID,
-                'group_label' => __('Spamtroll spam scan log', 'spamtroll'),
+                'group_label' => __('Spamtroll spam scan log', 'spamtroll-anti-spam'),
                 'item_id' => 'spamtroll-log-' . $id,
                 'data' => self::fields($row),
             ];
@@ -143,18 +143,18 @@ final class Spamtroll_Privacy
         }
 
         $content = '<p class="privacy-policy-tutorial">'
-            . esc_html__('Suggested text for sites using Spamtroll Anti-Spam.', 'spamtroll')
+            . esc_html__('Suggested text for sites using Spamtroll Anti-Spam.', 'spamtroll-anti-spam')
             . '</p><p>'
-            . esc_html__('When you leave a comment or register an account, this site sends the text you submitted, your IP address, your email address and your chosen username to Spamtroll (spamtroll.io) so it can be checked for spam. Spamtroll is a third-party service; see https://spamtroll.io/privacy for how it handles that data.', 'spamtroll')
+            . esc_html__('When you leave a comment or register an account, this site sends the text you submitted, your IP address, your email address and your chosen username to Spamtroll (spamtroll.io) so it can be checked for spam. Spamtroll is a third-party service; see https://spamtroll.io/privacy for how it handles that data.', 'spamtroll-anti-spam')
             . '</p><p>'
             . sprintf(
                 /* translators: %d: number of days scan results are kept */
-                esc_html__('The result of each check — the score, the reason codes, your IP address, your email address and a short excerpt of the submitted text — is stored on this site for %d days and then deleted automatically.', 'spamtroll'),
+                esc_html__('The result of each check — the score, the reason codes, your IP address, your email address and a short excerpt of the submitted text — is stored on this site for %d days and then deleted automatically.', 'spamtroll-anti-spam'),
                 Spamtroll_Settings::retention_days(),
             )
             . '</p>';
 
-        wp_add_privacy_policy_content(__('Spamtroll Anti-Spam', 'spamtroll'), $content);
+        wp_add_privacy_policy_content(__('Spamtroll Anti-Spam', 'spamtroll-anti-spam'), $content);
     }
 
     /**
@@ -167,14 +167,14 @@ final class Spamtroll_Privacy
     private static function fields(array $row): array
     {
         $labels = [
-            'created_at' => __('Checked at', 'spamtroll'),
-            'content_type' => __('Submission type', 'spamtroll'),
-            'ip_address' => __('IP address', 'spamtroll'),
-            'email' => __('Email address', 'spamtroll'),
-            'status' => __('Result', 'spamtroll'),
-            'spam_score' => __('Score', 'spamtroll'),
-            'action_taken' => __('Action taken', 'spamtroll'),
-            'content_preview' => __('Submitted text (excerpt)', 'spamtroll'),
+            'created_at' => __('Checked at', 'spamtroll-anti-spam'),
+            'content_type' => __('Submission type', 'spamtroll-anti-spam'),
+            'ip_address' => __('IP address', 'spamtroll-anti-spam'),
+            'email' => __('Email address', 'spamtroll-anti-spam'),
+            'status' => __('Result', 'spamtroll-anti-spam'),
+            'spam_score' => __('Score', 'spamtroll-anti-spam'),
+            'action_taken' => __('Action taken', 'spamtroll-anti-spam'),
+            'content_preview' => __('Submitted text (excerpt)', 'spamtroll-anti-spam'),
         ];
 
         $fields = [];

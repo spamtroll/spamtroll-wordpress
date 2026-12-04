@@ -62,14 +62,14 @@ Then activate the plugin in your WordPress admin panel under **Plugins**.
 ## Configuration
 
 Open **Spamtroll → Settings** in the WordPress admin sidebar. Paste the platform
-API key, select **Enable Plugin**, and click **Save Changes**. Use **Test
-Connection** to check the saved key and API URL.
+API key and click **Save Changes** to start scanning. Use **Test Connection** to
+check the key and API URL. Clear **Enable Plugin** to turn off scanning.
 
 ### 1. API Configuration
 
 | Setting | Description | Default |
 |---|---|---|
-| Enable Plugin | Turn spam scanning on/off | Disabled |
+| Enable Plugin | Turn spam scanning on/off | Enabled |
 | API Key | Your Spamtroll API key | — |
 
 Once a key is saved the field shows a masked placeholder; leave it alone to

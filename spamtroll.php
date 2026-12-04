@@ -3,17 +3,16 @@
 declare(strict_types=1);
 /**
  * Plugin Name: Spamtroll Anti-Spam
- * Plugin URI:  https://spamtroll.io
+ * Plugin URI:  https://spamtroll.io/plugins/wordpress
  * Description: Real-time spam detection for comments and registrations powered by the Spamtroll API.
- * Version:     1.0.1
+ * Version:     1.0.2
  * Author:      Spamtroll
  * Author URI:  https://spamtroll.io
  * License:     MIT
  * License URI: https://opensource.org/licenses/MIT
- * Text Domain: spamtroll
+ * Text Domain: spamtroll-anti-spam
  * Domain Path: /languages
  * Requires at least: 6.0
- * Tested up to: 7.1
  * Requires PHP: 8.2
  *
  * @package Spamtroll
@@ -26,7 +25,7 @@ if (! defined('ABSPATH')) {
 /**
  * Plugin version.
  */
-define('SPAMTROLL_VERSION', '1.0.1');
+define('SPAMTROLL_VERSION', '1.0.2');
 
 /**
  * Plugin directory path (with trailing slash).
@@ -74,7 +73,7 @@ function spamtroll_render_php_version_notice(): void
         . esc_html(
             sprintf(
                 /* translators: %1$s: required PHP version, %2$s: running PHP version */
-                __('Spamtroll Anti-Spam needs PHP %1$s or newer. This site runs PHP %2$s, so spam scanning is switched off. Ask your host to upgrade PHP, or deactivate the plugin.', 'spamtroll'),
+                __('Spamtroll Anti-Spam needs PHP %1$s or newer. This site runs PHP %2$s, so spam scanning is switched off. Ask your host to upgrade PHP, or deactivate the plugin.', 'spamtroll-anti-spam'),
                 SPAMTROLL_MIN_PHP,
                 PHP_VERSION,
             ),
@@ -94,7 +93,7 @@ if (PHP_VERSION_ID < SPAMTROLL_MIN_PHP_ID) {
 if (! file_exists(SPAMTROLL_PLUGIN_DIR . 'vendor/autoload.php')) {
     add_action('admin_notices', function (): void {
         echo '<div class="notice notice-error"><p>'
-            . esc_html__('Spamtroll is missing its Composer dependencies. Run "composer install --no-dev" in the plugin directory before activating.', 'spamtroll')
+            . esc_html__('Spamtroll is missing its Composer dependencies. Run "composer install --no-dev" in the plugin directory before activating.', 'spamtroll-anti-spam')
             . '</p></div>';
     });
     return;
@@ -152,7 +151,7 @@ function spamtroll_activate_single_site(): void
     // Set default settings if none exist.
     if (false === get_option(Spamtroll_Settings::OPTION_KEY)) {
         update_option(Spamtroll_Settings::OPTION_KEY, [
-            'enabled' => 0,
+            'enabled' => 1,
             'api_key' => '',
             'api_url' => \Spamtroll\Sdk\ClientConfig::DEFAULT_BASE_URL,
             'timeout' => Spamtroll_Settings::DEFAULT_TIMEOUT,
@@ -236,7 +235,7 @@ add_action('plugins_loaded', 'spamtroll_init_plugin');
  */
 function spamtroll_load_textdomain(): void
 {
-    load_plugin_textdomain('spamtroll', false, dirname(plugin_basename(__FILE__)) . '/languages');
+    load_plugin_textdomain('spamtroll-anti-spam', false, dirname(plugin_basename(__FILE__)) . '/languages');
 }
 add_action('init', 'spamtroll_load_textdomain');
 
