@@ -377,7 +377,7 @@ class Spamtroll_Admin
         // else that can read the DOM of an admin page.
         $value = self::mask(Spamtroll_Settings::string('api_key'));
         echo '<input type="password" id="spamtroll-api-key" name="spamtroll_settings[api_key]" value="' . esc_attr($value) . '" class="regular-text" autocomplete="off" />';
-        echo '<p class="description">' . esc_html__('Your Spamtroll API key.', 'spamtroll') . '</p>';
+        echo '<p class="description">' . esc_html__('Save your Spamtroll API key to start sending comments and registrations for spam checks when scanning is enabled.', 'spamtroll') . '</p>';
         echo '<p><button type="button" class="button" id="spamtroll-test-connection">' . esc_html__('Test Connection', 'spamtroll') . '</button>';
         echo ' <span id="spamtroll-test-result"></span></p>';
     }

@@ -460,5 +460,5 @@ msgid ""
 msgstr ""
 
 #: includes/class-spamtroll-admin.php:380
-msgid "Your Spamtroll API key."
+msgid "Save your Spamtroll API key to start sending comments and registrations for spam checks when scanning is enabled."
 msgstr ""

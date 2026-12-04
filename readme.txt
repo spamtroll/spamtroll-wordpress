@@ -4,7 +4,7 @@ Tags: spam, antispam, comments, registration, moderation
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -32,9 +32,9 @@ A latency budget caps how long a visitor can be kept waiting, and a circuit brea
 
 == External services ==
 
-This plugin sends data to the Spamtroll API at `https://api.spamtroll.io` (or to a self-hosted instance, if you configure one), which is required for it to work at all.
+This plugin uses the Spamtroll API at `https://api.spamtroll.io` or a self-hosted instance you configure. Scanning is enabled by default and starts after a site administrator saves a Spamtroll API key.
 
-**What is sent, and when:** every time a visitor submits a comment or registers an account, the plugin sends the submitted text, the visitor's IP address, their email address, their chosen username, and a label saying whether this was a comment or a registration.
+**What is sent, and when:** when scanning is active and a visitor submits a comment or registers an account, the plugin sends the submitted text, the visitor's IP address, their email address, their chosen username, and a label saying whether this was a comment or a registration.
 
 If you leave "Send moderator feedback" enabled, then when a moderator marks a comment as spam or restores it, the plugin also sends the identifier of the earlier scan and the moderator's verdict. The comment text is not re-sent.
 
@@ -46,7 +46,7 @@ Spamtroll is operated by Spamtroll: [terms of service](https://spamtroll.io/term
 
 1. Upload the plugin ZIP through **Plugins → Add New → Upload Plugin**, or extract it into `wp-content/plugins/`.
 2. Activate it through the **Plugins** screen.
-3. Go to **Spamtroll → Settings**, paste your API key, press **Test Connection**, and tick **Enable Plugin**.
+3. Go to **Spamtroll → Settings**, paste your API key, and click **Save Changes** to start scanning. Use **Test Connection** to check the key.
 
 You need a Spamtroll API key. [Get one at spamtroll.io](https://spamtroll.io).
 
@@ -71,6 +71,9 @@ Only if you tick **Behind a proxy or CDN** under Advanced. Leave it off otherwis
 Change the spam threshold for your platform in the Spamtroll dashboard. The **Sensitivity** setting here only decides what this site does with the verdict — whether borderline content is published, moderated, or treated as spam.
 
 == Changelog ==
+
+= 1.0.2 =
+* Enable scanning by default on new installations. Scanning starts after an administrator saves a Spamtroll API key.
 
 = 1.0.1 =
 * Prepare the first submission to the WordPress.org Plugin Directory.

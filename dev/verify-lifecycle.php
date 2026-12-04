@@ -27,12 +27,32 @@ global $wpdb;
 
 if ('single' === $phase) {
     $assert(is_plugin_active('spamtroll/spamtroll.php'), 'Packaged plugin activates');
-    $assert(0 === Spamtroll_Settings::int('enabled'), 'Fresh install sends no visitor data');
+    $assert(Spamtroll_Settings::bool('enabled'), 'Fresh activation enables scanning by default');
+    $assert('' === Spamtroll_Settings::string('api_key'), 'Fresh activation has no API key');
     $assert(false !== wp_next_scheduled('spamtroll_cleanup_logs'), 'Daily cleanup scheduled');
+
+    $reached_api = false;
+    $reject_http = static function () use (&$reached_api): WP_Error {
+        $reached_api = true;
+        return new WP_Error('qa_external_http', 'No outbound HTTP allowed without an API key.');
+    };
+    add_filter('pre_http_request', $reject_http);
+    $comment = apply_filters('preprocess_comment', [
+        'comment_content' => 'A fresh install has no key yet.',
+        'comment_author' => 'QA',
+        'comment_author_email' => 'subject@example.test',
+    ]);
+    $registration = apply_filters('registration_errors', new WP_Error(), 'qa-user', 'subject@example.test');
+    $assert(1 === apply_filters('pre_comment_approved', 1, $comment), 'Comments proceed without a key');
+    $assert(! $registration->has_errors(), 'Registrations proceed without a key');
+    $assert(! $reached_api, 'Fresh activation sends no outbound requests');
+    remove_filter('pre_http_request', $reject_http);
 
     $settings = Spamtroll_Settings::all();
     $settings['api_key'] = 'synthetic-local-test-key';
-    $settings['enabled'] = 1;
+    update_option(Spamtroll_Settings::OPTION_KEY, array_replace($settings, [ 'enabled' => 0 ]), false);
+    spamtroll_activate_single_site();
+    $assert(! Spamtroll_Settings::bool('enabled'), 'Reactivation honors a saved opt-out');
     $settings['bypass_roles'] = [];
     update_option(Spamtroll_Settings::OPTION_KEY, $settings, false);
     $table = Spamtroll_Logger::get_table_name();
