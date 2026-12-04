@@ -12,7 +12,7 @@ entry ordering; `SOURCE_DATE_EPOCH` can pin the timestamp for exported checkouts
 ## Listing
 
 - Name: Spamtroll Anti-Spam.
-- Requested slug and text domain: `spamtroll` (availability/approval is determined by WordPress.org).
+- Assigned directory slug and text domain: `spamtroll-anti-spam`. The direct-download ZIP uses the existing `spamtroll/` folder for upgrades.
 - Description, installation, FAQ, external services, privacy links, changelog:
   `readme.txt` is the authoritative ready-to-upload listing.
 - Service: scanning is enabled by default on a fresh install and begins after
@@ -46,7 +46,7 @@ WP_TEST_DB_USER=root WP_TEST_DB_PASSWORD=qa-only bash dev/verify-wordpress.sh
 CI installs the ZIP produced by the package job and runs
 [WordPress Plugin Check 2.2.0](https://wordpress.org/plugins/plugin-check/) on
 WordPress 7.1.5. WP-CLI loads the checker bootstrap for static and runtime
-checks in new-submission mode. CI reports all findings and attaches the JSON
+checks in new-submission mode with the assigned directory slug. CI reports all findings and attaches the JSON
 report for review. A failed check command, an invalid report, or a reported
 error fails the job. Existing warnings mostly concern custom-table
 queries, read-only admin URL parameters, and conditional `WP_DEBUG` diagnostics;
@@ -59,7 +59,7 @@ boundary and include targeted comments explaining why they are never page output
 
 1. Review the public [directory guidelines](https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/).
 2. Sign in to the authorized owner account at the [submission page](https://wordpress.org/plugins/developers/add/).
-3. Confirm the contributor handle and requested `spamtroll` slug, then upload the verified ZIP.
+3. Select the verified ZIP in the existing Spamtroll Anti-Spam submission and upload it for review.
 4. Record the review identifier and respond to the Plugins Team's specific findings.
 5. After approval, publish the same reviewed files to the assigned SVN repository
    and record the public listing and version.

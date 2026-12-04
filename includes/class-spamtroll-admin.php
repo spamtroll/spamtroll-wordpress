@@ -59,8 +59,8 @@ class Spamtroll_Admin
     public function add_menu(): void
     {
         add_menu_page(
-            __('Spamtroll', 'spamtroll'),
-            __('Spamtroll', 'spamtroll'),
+            __('Spamtroll', 'spamtroll-anti-spam'),
+            __('Spamtroll', 'spamtroll-anti-spam'),
             'manage_options',
             'spamtroll',
             [ $this, 'render_settings_page' ],
@@ -70,8 +70,8 @@ class Spamtroll_Admin
 
         add_submenu_page(
             'spamtroll',
-            __('Settings', 'spamtroll'),
-            __('Settings', 'spamtroll'),
+            __('Settings', 'spamtroll-anti-spam'),
+            __('Settings', 'spamtroll-anti-spam'),
             'manage_options',
             'spamtroll',
             [ $this, 'render_settings_page' ],
@@ -79,8 +79,8 @@ class Spamtroll_Admin
 
         add_submenu_page(
             'spamtroll',
-            __('Logs', 'spamtroll'),
-            __('Logs', 'spamtroll'),
+            __('Logs', 'spamtroll-anti-spam'),
+            __('Logs', 'spamtroll-anti-spam'),
             'manage_options',
             'spamtroll-logs',
             [ $this, 'render_logs_page' ],
@@ -99,13 +99,13 @@ class Spamtroll_Admin
         // API Configuration section.
         add_settings_section(
             'spamtroll_api',
-            __('API Configuration', 'spamtroll'),
+            __('API Configuration', 'spamtroll-anti-spam'),
             [ $this, 'render_section_api' ],
             'spamtroll',
         );
 
-        add_settings_field('enabled', __('Enable Plugin', 'spamtroll'), [ $this, 'render_field_enabled' ], 'spamtroll', 'spamtroll_api');
-        add_settings_field('api_key', __('API Key', 'spamtroll'), [ $this, 'render_field_api_key' ], 'spamtroll', 'spamtroll_api');
+        add_settings_field('enabled', __('Enable Plugin', 'spamtroll-anti-spam'), [ $this, 'render_field_enabled' ], 'spamtroll', 'spamtroll_api');
+        add_settings_field('api_key', __('API Key', 'spamtroll-anti-spam'), [ $this, 'render_field_api_key' ], 'spamtroll', 'spamtroll_api');
 
         // Detection Settings section. Kept small: what to scan +
         // one sensitivity preset. Numeric thresholds and per-status
@@ -113,24 +113,24 @@ class Spamtroll_Admin
         // sanitize_settings() so typical admins never see them.
         add_settings_section(
             'spamtroll_detection',
-            __('Detection Settings', 'spamtroll'),
+            __('Detection Settings', 'spamtroll-anti-spam'),
             [ $this, 'render_section_detection' ],
             'spamtroll',
         );
 
-        add_settings_field('check_comments', __('Check Comments', 'spamtroll'), [ $this, 'render_field_check_comments' ], 'spamtroll', 'spamtroll_detection');
-        add_settings_field('check_registrations', __('Check Registrations', 'spamtroll'), [ $this, 'render_field_check_registrations' ], 'spamtroll', 'spamtroll_detection');
-        add_settings_field('sensitivity', __('Sensitivity', 'spamtroll'), [ $this, 'render_field_sensitivity' ], 'spamtroll', 'spamtroll_detection');
+        add_settings_field('check_comments', __('Check Comments', 'spamtroll-anti-spam'), [ $this, 'render_field_check_comments' ], 'spamtroll', 'spamtroll_detection');
+        add_settings_field('check_registrations', __('Check Registrations', 'spamtroll-anti-spam'), [ $this, 'render_field_check_registrations' ], 'spamtroll', 'spamtroll_detection');
+        add_settings_field('sensitivity', __('Sensitivity', 'spamtroll-anti-spam'), [ $this, 'render_field_sensitivity' ], 'spamtroll', 'spamtroll_detection');
 
         // Bypass Settings section.
         add_settings_section(
             'spamtroll_bypass',
-            __('Bypass Settings', 'spamtroll'),
+            __('Bypass Settings', 'spamtroll-anti-spam'),
             [ $this, 'render_section_bypass' ],
             'spamtroll',
         );
 
-        add_settings_field('bypass_roles', __('Bypass Roles', 'spamtroll'), [ $this, 'render_field_bypass_roles' ], 'spamtroll', 'spamtroll_bypass');
+        add_settings_field('bypass_roles', __('Bypass Roles', 'spamtroll-anti-spam'), [ $this, 'render_field_bypass_roles' ], 'spamtroll', 'spamtroll_bypass');
 
         // Advanced section. Small, but every field here was previously
         // rendered nowhere and pinned to a constant on save — which meant a
@@ -139,16 +139,16 @@ class Spamtroll_Admin
         // they pressed Save.
         add_settings_section(
             'spamtroll_advanced',
-            __('Advanced', 'spamtroll'),
+            __('Advanced', 'spamtroll-anti-spam'),
             [ $this, 'render_section_advanced' ],
             'spamtroll',
         );
 
-        add_settings_field('api_url', __('API URL', 'spamtroll'), [ $this, 'render_field_api_url' ], 'spamtroll', 'spamtroll_advanced');
-        add_settings_field('timeout', __('Latency budget (seconds)', 'spamtroll'), [ $this, 'render_field_timeout' ], 'spamtroll', 'spamtroll_advanced');
-        add_settings_field('trust_proxy', __('Behind a proxy or CDN', 'spamtroll'), [ $this, 'render_field_trust_proxy' ], 'spamtroll', 'spamtroll_advanced');
-        add_settings_field('send_feedback', __('Send moderator feedback', 'spamtroll'), [ $this, 'render_field_send_feedback' ], 'spamtroll', 'spamtroll_advanced');
-        add_settings_field('log_retention_days', __('Log Retention (days)', 'spamtroll'), [ $this, 'render_field_log_retention_days' ], 'spamtroll', 'spamtroll_advanced');
+        add_settings_field('api_url', __('API URL', 'spamtroll-anti-spam'), [ $this, 'render_field_api_url' ], 'spamtroll', 'spamtroll_advanced');
+        add_settings_field('timeout', __('Latency budget (seconds)', 'spamtroll-anti-spam'), [ $this, 'render_field_timeout' ], 'spamtroll', 'spamtroll_advanced');
+        add_settings_field('trust_proxy', __('Behind a proxy or CDN', 'spamtroll-anti-spam'), [ $this, 'render_field_trust_proxy' ], 'spamtroll', 'spamtroll_advanced');
+        add_settings_field('send_feedback', __('Send moderator feedback', 'spamtroll-anti-spam'), [ $this, 'render_field_send_feedback' ], 'spamtroll', 'spamtroll_advanced');
+        add_settings_field('log_retention_days', __('Log Retention (days)', 'spamtroll-anti-spam'), [ $this, 'render_field_log_retention_days' ], 'spamtroll', 'spamtroll_advanced');
     }
 
     /**
@@ -255,10 +255,10 @@ class Spamtroll_Admin
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('spamtroll_test_connection'),
             'i18n' => [
-                'testing' => __('Testing connection...', 'spamtroll'),
-                'success' => __('Connection successful!', 'spamtroll'),
-                'error' => __('Connection failed: ', 'spamtroll'),
-                'ajaxError' => __('Request failed. Please try again.', 'spamtroll'),
+                'testing' => __('Testing connection...', 'spamtroll-anti-spam'),
+                'success' => __('Connection successful!', 'spamtroll-anti-spam'),
+                'error' => __('Connection failed: ', 'spamtroll-anti-spam'),
+                'ajaxError' => __('Request failed. Please try again.', 'spamtroll-anti-spam'),
             ],
         ]);
     }
@@ -271,7 +271,7 @@ class Spamtroll_Admin
         check_ajax_referer('spamtroll_test_connection', 'nonce');
 
         if (! current_user_can('manage_options')) {
-            wp_send_json_error([ 'message' => __('Permission denied.', 'spamtroll') ]);
+            wp_send_json_error([ 'message' => __('Permission denied.', 'spamtroll-anti-spam') ]);
         }
 
         // Test the key in the form, not the one in the database. Pasting a
@@ -290,16 +290,16 @@ class Spamtroll_Admin
                 // signal that whatever was wrong has stopped being wrong.
                 (new Spamtroll_Circuit_Breaker())->reset();
                 Spamtroll_Health::record_success();
-                wp_send_json_success([ 'message' => __('Connection successful! API is reachable.', 'spamtroll') ]);
+                wp_send_json_success([ 'message' => __('Connection successful! API is reachable.', 'spamtroll-anti-spam') ]);
             }
 
-            wp_send_json_error([ 'message' => $response->error ? $response->error : __('API returned an unexpected response.', 'spamtroll') ]);
+            wp_send_json_error([ 'message' => $response->error ? $response->error : __('API returned an unexpected response.', 'spamtroll-anti-spam') ]);
         } catch (\Spamtroll\Sdk\Exception\SpamtrollException $e) {
             wp_send_json_error([ 'message' => $e->getMessage() ]);
         } catch (\Throwable $e) {
             // Without this the AJAX handler answers an unexpected error with
             // an empty 500 and the button spins forever.
-            wp_send_json_error([ 'message' => __('Unexpected error while testing the connection.', 'spamtroll') ]);
+            wp_send_json_error([ 'message' => __('Unexpected error while testing the connection.', 'spamtroll-anti-spam') ]);
         }
     }
 
@@ -312,7 +312,7 @@ class Spamtroll_Admin
      */
     public function plugin_action_links(array $links): array
     {
-        $settings_link = '<a href="' . esc_url(admin_url('admin.php?page=spamtroll')) . '">' . __('Settings', 'spamtroll') . '</a>';
+        $settings_link = '<a href="' . esc_url(admin_url('admin.php?page=spamtroll')) . '">' . __('Settings', 'spamtroll-anti-spam') . '</a>';
         array_unshift($links, $settings_link);
         return $links;
     }
@@ -326,7 +326,7 @@ class Spamtroll_Admin
      */
     public function render_section_api(): void
     {
-        echo '<p>' . esc_html__('Configure your Spamtroll API credentials. Get your API key at spamtroll.io.', 'spamtroll') . '</p>';
+        echo '<p>' . esc_html__('Configure your Spamtroll API credentials. Get your API key at spamtroll.io.', 'spamtroll-anti-spam') . '</p>';
     }
 
     /**
@@ -334,7 +334,7 @@ class Spamtroll_Admin
      */
     public function render_section_detection(): void
     {
-        echo '<p>' . esc_html__('Choose what to scan, and how borderline content is treated. The spam verdict itself is decided by the Spamtroll API using the thresholds configured for this platform in your dashboard.', 'spamtroll') . '</p>';
+        echo '<p>' . esc_html__('Choose what to scan, and how borderline content is treated. The spam verdict itself is decided by the Spamtroll API using the thresholds configured for this platform in your dashboard.', 'spamtroll-anti-spam') . '</p>';
     }
 
     /**
@@ -342,7 +342,7 @@ class Spamtroll_Admin
      */
     public function render_section_bypass(): void
     {
-        echo '<p>' . esc_html__('Select user roles that bypass spam checks entirely.', 'spamtroll') . '</p>';
+        echo '<p>' . esc_html__('Select user roles that bypass spam checks entirely.', 'spamtroll-anti-spam') . '</p>';
     }
 
     /**
@@ -350,7 +350,7 @@ class Spamtroll_Admin
      */
     public function render_section_advanced(): void
     {
-        echo '<p>' . esc_html__('Defaults suit almost every site. Change these only if you run a self-hosted Spamtroll instance, sit behind a proxy, or need a different log retention period.', 'spamtroll') . '</p>';
+        echo '<p>' . esc_html__('Defaults suit almost every site. Change these only if you run a self-hosted Spamtroll instance, sit behind a proxy, or need a different log retention period.', 'spamtroll-anti-spam') . '</p>';
     }
 
     // -------------------------------------------------------------------------
@@ -364,7 +364,7 @@ class Spamtroll_Admin
     {
         $value = Spamtroll_Settings::int('enabled', 0);
         echo '<label><input type="checkbox" name="spamtroll_settings[enabled]" value="1" ' . checked(1, $value, false) . ' /> '
-            . esc_html__('Enable Spamtroll spam detection', 'spamtroll') . '</label>';
+            . esc_html__('Enable Spamtroll spam detection', 'spamtroll-anti-spam') . '</label>';
     }
 
     /**
@@ -377,8 +377,8 @@ class Spamtroll_Admin
         // else that can read the DOM of an admin page.
         $value = self::mask(Spamtroll_Settings::string('api_key'));
         echo '<input type="password" id="spamtroll-api-key" name="spamtroll_settings[api_key]" value="' . esc_attr($value) . '" class="regular-text" autocomplete="off" />';
-        echo '<p class="description">' . esc_html__('Save your Spamtroll API key to start sending comments and registrations for spam checks when scanning is enabled.', 'spamtroll') . '</p>';
-        echo '<p><button type="button" class="button" id="spamtroll-test-connection">' . esc_html__('Test Connection', 'spamtroll') . '</button>';
+        echo '<p class="description">' . esc_html__('Save your Spamtroll API key to start sending comments and registrations for spam checks when scanning is enabled.', 'spamtroll-anti-spam') . '</p>';
+        echo '<p><button type="button" class="button" id="spamtroll-test-connection">' . esc_html__('Test Connection', 'spamtroll-anti-spam') . '</button>';
         echo ' <span id="spamtroll-test-result"></span></p>';
     }
 
@@ -389,7 +389,7 @@ class Spamtroll_Admin
     {
         $value = Spamtroll_Settings::api_url();
         echo '<input type="url" name="spamtroll_settings[api_url]" value="' . esc_attr($value) . '" class="regular-text" />';
-        echo '<p class="description">' . esc_html__('Spamtroll API endpoint URL. Change only if using a self-hosted instance.', 'spamtroll') . '</p>';
+        echo '<p class="description">' . esc_html__('Spamtroll API endpoint URL. Change only if using a self-hosted instance.', 'spamtroll-anti-spam') . '</p>';
     }
 
     /**
@@ -399,7 +399,7 @@ class Spamtroll_Admin
     {
         $value = Spamtroll_Settings::timeout();
         echo '<input type="number" name="spamtroll_settings[timeout]" value="' . esc_attr((string) $value) . '" min="' . esc_attr((string) Spamtroll_Settings::MIN_TIMEOUT) . '" max="' . esc_attr((string) Spamtroll_Settings::MAX_TIMEOUT) . '" step="1" class="small-text" />';
-        echo '<p class="description">' . esc_html__('Longest a visitor may wait for the whole spam check, retries included. When the budget runs out the content is allowed through unscanned.', 'spamtroll') . '</p>';
+        echo '<p class="description">' . esc_html__('Longest a visitor may wait for the whole spam check, retries included. When the budget runs out the content is allowed through unscanned.', 'spamtroll-anti-spam') . '</p>';
     }
 
     /**
@@ -409,8 +409,8 @@ class Spamtroll_Admin
     {
         $value = Spamtroll_Settings::int('trust_proxy', 0);
         echo '<label><input type="checkbox" name="spamtroll_settings[trust_proxy]" value="1" ' . checked(1, $value, false) . ' /> '
-            . esc_html__('Read the visitor IP from X-Forwarded-For, X-Real-IP or CF-Connecting-IP', 'spamtroll') . '</label>';
-        echo '<p class="description">' . esc_html__('Only tick this if the site really is behind Cloudflare, a load balancer or a reverse proxy. Anyone can send those headers, so on a directly exposed site this would let a spammer choose their own reputation.', 'spamtroll') . '</p>';
+            . esc_html__('Read the visitor IP from X-Forwarded-For, X-Real-IP or CF-Connecting-IP', 'spamtroll-anti-spam') . '</label>';
+        echo '<p class="description">' . esc_html__('Only tick this if the site really is behind Cloudflare, a load balancer or a reverse proxy. Anyone can send those headers, so on a directly exposed site this would let a spammer choose their own reputation.', 'spamtroll-anti-spam') . '</p>';
     }
 
     /**
@@ -420,8 +420,8 @@ class Spamtroll_Admin
     {
         $value = Spamtroll_Settings::int('send_feedback', 1);
         echo '<label><input type="checkbox" name="spamtroll_settings[send_feedback]" value="1" ' . checked(1, $value, false) . ' /> '
-            . esc_html__('Tell Spamtroll when a moderator marks a comment as spam or restores it', 'spamtroll') . '</label>';
-        echo '<p class="description">' . esc_html__('Sends the comment identifier and your verdict — not the comment text — so detection improves for this platform.', 'spamtroll') . '</p>';
+            . esc_html__('Tell Spamtroll when a moderator marks a comment as spam or restores it', 'spamtroll-anti-spam') . '</label>';
+        echo '<p class="description">' . esc_html__('Sends the comment identifier and your verdict — not the comment text — so detection improves for this platform.', 'spamtroll-anti-spam') . '</p>';
     }
 
     /**
@@ -431,7 +431,7 @@ class Spamtroll_Admin
     {
         $value = Spamtroll_Settings::int('check_comments', 1);
         echo '<label><input type="checkbox" name="spamtroll_settings[check_comments]" value="1" ' . checked(1, $value, false) . ' /> '
-            . esc_html__('Scan comments for spam', 'spamtroll') . '</label>';
+            . esc_html__('Scan comments for spam', 'spamtroll-anti-spam') . '</label>';
     }
 
     /**
@@ -441,7 +441,7 @@ class Spamtroll_Admin
     {
         $value = Spamtroll_Settings::int('check_registrations', 1);
         echo '<label><input type="checkbox" name="spamtroll_settings[check_registrations]" value="1" ' . checked(1, $value, false) . ' /> '
-            . esc_html__('Scan user registrations for spam', 'spamtroll') . '</label>';
+            . esc_html__('Scan user registrations for spam', 'spamtroll-anti-spam') . '</label>';
     }
 
     /**
@@ -456,7 +456,7 @@ class Spamtroll_Admin
             echo '<option value="' . esc_attr($key) . '"' . selected($value, $key, false) . '>' . esc_html($label) . '</option>';
         }
         echo '</select>';
-        echo '<p class="description">' . esc_html__('How aggressively to treat borderline content.', 'spamtroll') . '</p>';
+        echo '<p class="description">' . esc_html__('How aggressively to treat borderline content.', 'spamtroll-anti-spam') . '</p>';
     }
 
     /**
@@ -475,7 +475,7 @@ class Spamtroll_Admin
             echo esc_html(translate_user_role($name));
             echo '</label>';
         }
-        echo '<p class="description">' . esc_html__('Users with selected roles will bypass spam checks.', 'spamtroll') . '</p>';
+        echo '<p class="description">' . esc_html__('Users with selected roles will bypass spam checks.', 'spamtroll-anti-spam') . '</p>';
     }
 
     /**
@@ -485,7 +485,7 @@ class Spamtroll_Admin
     {
         $value = Spamtroll_Settings::retention_days();
         echo '<input type="number" name="spamtroll_settings[log_retention_days]" value="' . esc_attr((string) $value) . '" min="' . esc_attr((string) Spamtroll_Settings::MIN_RETENTION_DAYS) . '" max="' . esc_attr((string) Spamtroll_Settings::MAX_RETENTION_DAYS) . '" step="1" class="small-text" />';
-        echo '<p class="description">' . esc_html__('How long scan results — including IP and email addresses — are kept before the daily cleanup deletes them (1-365).', 'spamtroll') . '</p>';
+        echo '<p class="description">' . esc_html__('How long scan results — including IP and email addresses — are kept before the daily cleanup deletes them (1-365).', 'spamtroll-anti-spam') . '</p>';
     }
 
     // -------------------------------------------------------------------------
@@ -509,7 +509,7 @@ class Spamtroll_Admin
             add_settings_error(
                 'spamtroll_settings_group',
                 'spamtroll_settings_saved',
-                __('Settings saved.', 'spamtroll'),
+                __('Settings saved.', 'spamtroll-anti-spam'),
                 'updated',
             );
         }
@@ -547,7 +547,7 @@ class Spamtroll_Admin
         $seen = $status['at'] > 0
             ? sprintf(
                 /* translators: %s: human-readable time difference, e.g. "5 mins" */
-                __('Last seen %s ago.', 'spamtroll'),
+                __('Last seen %s ago.', 'spamtroll-anti-spam'),
                 human_time_diff($status['at']),
             )
             : '';
@@ -582,7 +582,7 @@ class Spamtroll_Admin
 
         $summary = sprintf(
             /* translators: %1$d: count of skipped scans, %2$d: window in days */
-            __('In the last %2$d days, %1$d incoming messages were allowed through without spam scanning because your Spamtroll scan quota was exhausted. They were not blocked — but they were not checked either.', 'spamtroll'),
+            __('In the last %2$d days, %1$d incoming messages were allowed through without spam scanning because your Spamtroll scan quota was exhausted. They were not blocked — but they were not checked either.', 'spamtroll-anti-spam'),
             (int) $stats['total'],
             7,
         );
@@ -590,7 +590,7 @@ class Spamtroll_Admin
         $reading = $limit > 0
             ? sprintf(
                 /* translators: %1$d current, %2$d limit, %3$s plan name */
-                __('Last reading from API: %1$d / %2$d scans on the %3$s plan.', 'spamtroll'),
+                __('Last reading from API: %1$d / %2$d scans on the %3$s plan.', 'spamtroll-anti-spam'),
                 $current,
                 $limit,
                 $plan,
@@ -604,7 +604,7 @@ class Spamtroll_Admin
                 $items .= '<li>' . esc_html($day . ' — ' . $count) . '</li>';
             }
             $breakdown = '<details style="margin-top:8px;"><summary>'
-                . esc_html__('Per-day breakdown', 'spamtroll')
+                . esc_html__('Per-day breakdown', 'spamtroll-anti-spam')
                 . '</summary><ul style="margin:8px 0 0 24px;">' . $items . '</ul></details>';
         }
 
@@ -612,11 +612,11 @@ class Spamtroll_Admin
             '<div class="notice notice-warning" style="margin:16px 0;padding:16px;">'
                 . '<h3 style="margin-top:0;">%1$s</h3><p>%2$s</p>%3$s'
                 . '<p><a class="button button-primary" href="%4$s" target="_blank" rel="noopener">%5$s</a></p>%6$s</div>',
-            esc_html__('Some messages were not scanned — scan quota reached', 'spamtroll'),
+            esc_html__('Some messages were not scanned — scan quota reached', 'spamtroll-anti-spam'),
             esc_html($summary),
             '' !== $reading ? '<p>' . esc_html($reading) . '</p>' : '',
             esc_url('https://spamtroll.io/faq#limits'),
-            esc_html__('View scan limits', 'spamtroll'),
+            esc_html__('View scan limits', 'spamtroll-anti-spam'),
             wp_kses_post($breakdown),
         );
     }
@@ -652,32 +652,32 @@ class Spamtroll_Admin
         $counts = Spamtroll_Logger::count_by_status();
         ?>
 		<div class="wrap">
-			<h1><?php esc_html_e('Spamtroll Logs', 'spamtroll'); ?></h1>
+			<h1><?php esc_html_e('Spamtroll Logs', 'spamtroll-anti-spam'); ?></h1>
 
 			<ul class="subsubsub">
-				<li><a href="<?php echo esc_url(admin_url('admin.php?page=spamtroll-logs')); ?>" <?php echo empty($status) ? 'class="current"' : ''; ?>><?php esc_html_e('All', 'spamtroll'); ?> <span class="count">(<?php echo esc_html((string) $counts['_all']); ?>)</span></a> |</li>
-				<li><a href="<?php echo esc_url(admin_url('admin.php?page=spamtroll-logs&status=blocked')); ?>" <?php echo 'blocked' === $status ? 'class="current"' : ''; ?>><?php esc_html_e('Blocked', 'spamtroll'); ?> <span class="count">(<?php echo esc_html((string) ($counts['blocked'] ?? 0)); ?>)</span></a> |</li>
-				<li><a href="<?php echo esc_url(admin_url('admin.php?page=spamtroll-logs&status=suspicious')); ?>" <?php echo 'suspicious' === $status ? 'class="current"' : ''; ?>><?php esc_html_e('Suspicious', 'spamtroll'); ?> <span class="count">(<?php echo esc_html((string) ($counts['suspicious'] ?? 0)); ?>)</span></a> |</li>
-				<li><a href="<?php echo esc_url(admin_url('admin.php?page=spamtroll-logs&status=safe')); ?>" <?php echo 'safe' === $status ? 'class="current"' : ''; ?>><?php esc_html_e('Safe', 'spamtroll'); ?> <span class="count">(<?php echo esc_html((string) ($counts['safe'] ?? 0)); ?>)</span></a></li>
+				<li><a href="<?php echo esc_url(admin_url('admin.php?page=spamtroll-logs')); ?>" <?php echo empty($status) ? 'class="current"' : ''; ?>><?php esc_html_e('All', 'spamtroll-anti-spam'); ?> <span class="count">(<?php echo esc_html((string) $counts['_all']); ?>)</span></a> |</li>
+				<li><a href="<?php echo esc_url(admin_url('admin.php?page=spamtroll-logs&status=blocked')); ?>" <?php echo 'blocked' === $status ? 'class="current"' : ''; ?>><?php esc_html_e('Blocked', 'spamtroll-anti-spam'); ?> <span class="count">(<?php echo esc_html((string) ($counts['blocked'] ?? 0)); ?>)</span></a> |</li>
+				<li><a href="<?php echo esc_url(admin_url('admin.php?page=spamtroll-logs&status=suspicious')); ?>" <?php echo 'suspicious' === $status ? 'class="current"' : ''; ?>><?php esc_html_e('Suspicious', 'spamtroll-anti-spam'); ?> <span class="count">(<?php echo esc_html((string) ($counts['suspicious'] ?? 0)); ?>)</span></a> |</li>
+				<li><a href="<?php echo esc_url(admin_url('admin.php?page=spamtroll-logs&status=safe')); ?>" <?php echo 'safe' === $status ? 'class="current"' : ''; ?>><?php esc_html_e('Safe', 'spamtroll-anti-spam'); ?> <span class="count">(<?php echo esc_html((string) ($counts['safe'] ?? 0)); ?>)</span></a></li>
 			</ul>
 
 			<table class="wp-list-table widefat fixed striped">
 				<thead>
 					<tr>
-						<th style="width:50px;"><?php esc_html_e('ID', 'spamtroll'); ?></th>
-						<th><?php esc_html_e('Date', 'spamtroll'); ?></th>
-						<th><?php esc_html_e('Type', 'spamtroll'); ?></th>
-						<th><?php esc_html_e('IP', 'spamtroll'); ?></th>
-						<th><?php esc_html_e('Status', 'spamtroll'); ?></th>
-						<th><?php esc_html_e('Score', 'spamtroll'); ?></th>
-						<th><?php esc_html_e('Action', 'spamtroll'); ?></th>
-						<th><?php esc_html_e('Preview', 'spamtroll'); ?></th>
+						<th style="width:50px;"><?php esc_html_e('ID', 'spamtroll-anti-spam'); ?></th>
+						<th><?php esc_html_e('Date', 'spamtroll-anti-spam'); ?></th>
+						<th><?php esc_html_e('Type', 'spamtroll-anti-spam'); ?></th>
+						<th><?php esc_html_e('IP', 'spamtroll-anti-spam'); ?></th>
+						<th><?php esc_html_e('Status', 'spamtroll-anti-spam'); ?></th>
+						<th><?php esc_html_e('Score', 'spamtroll-anti-spam'); ?></th>
+						<th><?php esc_html_e('Action', 'spamtroll-anti-spam'); ?></th>
+						<th><?php esc_html_e('Preview', 'spamtroll-anti-spam'); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php if (empty($logs)) : ?>
 						<tr>
-							<td colspan="8"><?php esc_html_e('No log entries found.', 'spamtroll'); ?></td>
+							<td colspan="8"><?php esc_html_e('No log entries found.', 'spamtroll-anti-spam'); ?></td>
 						</tr>
 					<?php else : ?>
 						<?php foreach ($logs as $log) :

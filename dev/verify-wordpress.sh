@@ -26,8 +26,9 @@ if php -r 'exit(version_compare($argv[1], "6.3", ">=") ? 0 : 1);' "$wp_version";
     wpqa plugin install plugin-check --version=2.2.0 --activate
     report=build/plugin-check.json
     # Loading cli.php before WordPress enables the official runtime checks.
+    # Check against the assigned WordPress.org slug even in the direct-download folder.
     wpqa --require="$WP_QA_DIR/wp-content/plugins/plugin-check/cli.php" --no-color plugin check spamtroll \
-        --mode=new --format=strict-json --fields=file,line,column,type,code,message > "$report"
+        --slug=spamtroll-anti-spam --mode=new --format=strict-json --fields=file,line,column,type,code,message > "$report"
     if grep -qx 'Success: Checks complete. No errors found.' "$report"; then
         printf '[]\n' > "$report"
     fi

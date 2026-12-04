@@ -131,9 +131,9 @@ final class Spamtroll_Action_Map
     public static function describe(): array
     {
         return [
-            self::PRESET_LENIENT => __('Lenient — hold spam for moderation, publish borderline content', 'spamtroll'),
-            self::PRESET_BALANCED => __('Balanced (recommended) — spam to the spam folder, borderline content to moderation', 'spamtroll'),
-            self::PRESET_STRICT => __('Strict — spam and borderline content both to the spam folder', 'spamtroll'),
+            self::PRESET_LENIENT => __('Lenient — hold spam for moderation, publish borderline content', 'spamtroll-anti-spam'),
+            self::PRESET_BALANCED => __('Balanced (recommended) — spam to the spam folder, borderline content to moderation', 'spamtroll-anti-spam'),
+            self::PRESET_STRICT => __('Strict — spam and borderline content both to the spam folder', 'spamtroll-anti-spam'),
         ];
     }
 }

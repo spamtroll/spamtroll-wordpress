@@ -40,6 +40,9 @@ stable_tag=$(sed -n 's/^Stable tag:[[:space:]]*//p' "${OUT}/${SLUG}/readme.txt" 
 [ -n "$header_version" ] || fail "no Version in the plugin header"
 [ "$header_version" = "$stable_tag" ] || fail "header says ${header_version}, readme.txt Stable tag says ${stable_tag}"
 
+text_domain=$(sed -n 's/^ \* Text Domain:[[:space:]]*//p' "$PLUGIN_FILE" | head -1 | tr -d '[:space:]')
+[ "$text_domain" = "spamtroll-anti-spam" ] || fail "Text Domain must match the directory slug spamtroll-anti-spam"
+
 plugin_uri=$(sed -n 's/^ \* Plugin URI:[[:space:]]*//p' "$PLUGIN_FILE" | head -1 | tr -d '[:space:]')
 author_uri=$(sed -n 's/^ \* Author URI:[[:space:]]*//p' "$PLUGIN_FILE" | head -1 | tr -d '[:space:]')
 if [ -n "$plugin_uri" ] && [ -n "$author_uri" ] && [ "${plugin_uri%/}" = "${author_uri%/}" ]; then
