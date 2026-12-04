@@ -70,7 +70,7 @@ class Spamtroll_Scanner
      */
     public function init(): void
     {
-        if (! Spamtroll_Settings::bool('enabled') || '' === Spamtroll_Settings::string('api_key')) {
+        if (! Spamtroll_Settings::bool('enabled')) {
             return;
         }
 

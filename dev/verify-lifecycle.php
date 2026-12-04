@@ -84,8 +84,6 @@ if ('single' === $phase) {
     }, 10, 3);
 
     $_SERVER['REMOTE_ADDR'] = '198.51.100.43';
-    $scanner = new Spamtroll_Scanner();
-    $scanner->init();
     $comment = apply_filters('preprocess_comment', [
         'comment_content' => 'Synthetic lifecycle spam example',
         'comment_author' => 'QA',
