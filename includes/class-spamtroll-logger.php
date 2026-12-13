@@ -168,6 +168,55 @@ class Spamtroll_Logger
     }
 
     /**
+     * Attach a form builder's entry id to the scan row.
+     *
+     * A form adapter scans before the builder saves the entry, so the id
+     * cannot be written at scan time. The builder fires an action after the
+     * save; this method ties the two together. `integration` separates
+     * builders whose entry ids come from different tables and may collide.
+     */
+    public static function attach_form_entry(string $integration, int $content_id, ?string $submission_id): bool
+    {
+        global $wpdb;
+
+        if ($content_id <= 0 || null === $submission_id || '' === $submission_id) {
+            return false;
+        }
+
+        return (bool) $wpdb->update(
+            self::get_table_name(),
+            [ 'content_id' => $content_id ],
+            [
+                'submission_id' => $submission_id,
+                'content_type' => 'contact_form',
+                'integration' => $integration,
+            ],
+            [ '%d' ],
+            [ '%s', '%s', '%s' ],
+        );
+    }
+
+    /**
+     * The submission the API assigned to a form entry, or null.
+     */
+    public static function submission_id_for_form(string $integration, int $content_id): ?string
+    {
+        global $wpdb;
+        $table_name = self::get_table_name();
+
+        $value = $wpdb->get_var(
+            $wpdb->prepare(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                "SELECT submission_id FROM {$table_name} WHERE content_id = %d AND content_type = 'contact_form' AND integration = %s AND submission_id IS NOT NULL ORDER BY id DESC LIMIT 1",
+                $content_id,
+                $integration,
+            ),
+        );
+
+        return is_string($value) && '' !== $value ? $value : null;
+    }
+
+    /**
      * The submission the API assigned to a comment, or null.
      */
     public static function submission_id_for_comment(int $comment_id): ?string

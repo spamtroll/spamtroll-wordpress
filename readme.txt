@@ -4,7 +4,7 @@ Tags: spam, antispam, comments, registration, moderation
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -27,11 +27,15 @@ Spamtroll checks incoming comments, registrations and contact-form messages agai
 
 = Contact forms =
 
-Contact Form 7 (5.4 or newer, tested with 6.2.6) and WPForms Lite (1.8 or newer, tested with 2.0.5.3) are supported natively. Each integration has its own setting and is off by default; the toggle appears only while the matching form plugin is active.
+Jetpack Forms (Jetpack 16.5 or newer), Contact Form 7 (5.2 or newer, tested with 6.2.6) with optional Flamingo (2.6 or newer, tested with 2.6.4), Gravity Forms (2.7 or newer) and WPForms Lite (1.8 or newer, tested with 2.0.5.3) are supported natively. Each integration has its own setting and is off by default; the toggle appears only while the matching form plugin is active.
 
 The scan sends the visible `text` and `textarea` values as one message, the first `email` field as the email address, and the first `name` field as the name. Hidden, password, file, consent and payment fields are not sent. A form with no visible text or textarea value is allowed through without a scan.
 
-A `blocked` verdict refuses the message in the builder's own way. Contact Form 7 marks it as spam, adds Spamtroll's reason to its spam log, and sends no notification. WPForms shows a form error and does not store or email the entry; WPForms Lite has no persistent spam folder. A `suspicious` verdict is allowed through under the Lenient and Balanced presets because contact forms have no moderation queue; under Strict it is blocked. Any API failure lets the message through unscanned.
+A `blocked` verdict is filed in the builder's own spam store when it has one. Jetpack Forms uses its Feedback spam folder, Gravity Forms sets the entry status to spam, and Contact Form 7 with Flamingo stores the message in Flamingo's spam folder; no notification is sent. Contact Form 7 without Flamingo marks the submission as spam and adds Spamtroll's reason to its spam log. WPForms shows a form error and does not store or email the entry; WPForms Lite has no persistent spam folder.
+
+A `suspicious` verdict follows the same rule: it is filed in the builder's spam store when there is one, and otherwise delivered normally under the Lenient and Balanced presets because a form without a store has no moderation queue. Under Strict it is blocked. Any API failure lets the message through unscanned. A moderator marking a filed entry not spam sends that correction back to the API when "Send moderator feedback" is enabled.
+
+A form plugin without a native adapter can call `spamtroll_check_submission()` with a normalized field list and act on the returned verdict. The `spamtroll_check_form_submission` filter can replace the verdict. See the plugin's README for the full example.
 
 = Fail-open by design =
 
@@ -51,9 +55,9 @@ This plugin sends data to the Spamtroll API at `https://api.spamtroll.io` (or to
 
 **What is sent, and when:** every time a visitor submits a comment or registers an account, the plugin sends the submitted text, the visitor's IP address, their email address, their chosen username, and a label saying whether this was a comment or a registration.
 
-When a contact-form integration is enabled and a visitor submits that form, the plugin sends the visible text and textarea values as one message, the email address from the email field, the name from the name field, the visitor's IP address, and a `contact_form` label. Hidden, password, file, consent and payment fields are not sent. The form plugin's name is stored in the local log, not sent to the API.
+When a contact-form integration is enabled and a visitor submits that form, the plugin sends the visible text and textarea values as one message, the email address from the email field, the name from the name field, the visitor's IP address, and a `contact_form` label. Hidden, password, file, consent and payment fields are not sent. The form plugin's name is stored in the local log, not sent to the API. This applies to the native Jetpack Forms, Contact Form 7, Gravity Forms and WPForms integrations and to forms that call `spamtroll_check_submission()`.
 
-If you leave "Send moderator feedback" enabled, then when a moderator marks a comment as spam or restores it, the plugin also sends the identifier of the earlier scan and the moderator's verdict. The comment text is not re-sent.
+If you leave "Send moderator feedback" enabled, then when a moderator marks a comment or a form entry as spam or restores it, the plugin also sends the identifier of the earlier scan and the moderator's verdict. The submitted text is not re-sent.
 
 Spamtroll is operated by Spamtroll: [terms of service](https://spamtroll.io/terms), [privacy policy](https://spamtroll.io/privacy).
 
@@ -91,9 +95,13 @@ Change the spam threshold for your platform in the Spamtroll dashboard. The **Se
 
 Yes. Turn on **Observation Mode** under Detection Settings. Comments are scanned and the verdict, score and proposed action appear in **Spamtroll → Logs**, but WordPress moderation is unchanged. Turn it off to enforce Spamtroll's decisions again. Registrations are not covered by observation mode and are still blocked when the API says so.
 
-= Does it work with Contact Form 7 and WPForms? =
+= Does it work with Contact Form 7, Jetpack Forms, Gravity Forms and WPForms? =
 
-Yes. Contact Form 7 5.2+ and WPForms Lite 1.8+ are supported natively, each with its own setting under **Contact Form Integrations**. A blocked Contact Form 7 submission is marked as spam with the reason in its spam log; a blocked WPForms submission shows a form error and is not stored or emailed. WPForms Lite has no spam folder. Suspicious submissions are sent normally under the Lenient and Balanced presets because contact forms have no moderation queue. If the API is unavailable, the message is sent unscanned.
+Yes. Jetpack Forms, Contact Form 7 — with optional Flamingo — Gravity Forms and WPForms Lite are supported natively, each with its own setting under **Contact Form Integrations**. A blocked submission is filed in the builder's spam store when it has one; Contact Form 7 without Flamingo marks it as spam with the reason in its spam log, and WPForms shows a form error and does not store or email the entry. WPForms Lite has no spam folder. A suspicious submission is filed in the builder's spam store when there is one; otherwise it is sent normally under the Lenient and Balanced presets because there is no moderation queue. If the API is unavailable, the message is sent unscanned.
+
+= Can I scan a form my plugin does not support? =
+
+Yes. Call `spamtroll_check_submission()` with the visible fields and act on the returned verdict: refuse a blocked submission, and file a `moderate` verdict if your form has a spam folder. Every failure path returns an allow verdict. The `spamtroll_check_form_submission` filter can replace the verdict.
 
 = What fields from a contact form are scanned? =
 
@@ -101,8 +109,10 @@ The visible text and textarea values, the email address and the name. Hidden, pa
 
 == Changelog ==
 
-= Unreleased =
-* Add native Contact Form 7 and WPForms integrations, each off by default and visible only while its plugin is active. Blocked submissions are refused by the builder; suspicious and fail-open submissions are sent normally.
+= 1.1.0 =
+* Add native Jetpack Forms, Contact Form 7 (with optional Flamingo), Gravity Forms and WPForms integrations, plus the public `spamtroll_check_submission()` helper and `spamtroll_check_form_submission` filter for other forms. Each native integration is off by default and visible only while its plugin is active.
+* File blocked and borderline form submissions in the builder's own spam store when it has one (Jetpack Forms, Flamingo, Gravity Forms); builders without one refuse only a block verdict and deliver borderline messages.
+* Send the first moderator spam/not-spam correction for Jetpack, Flamingo and Gravity Forms entries back to the API when feedback is enabled.
 * Add an `integration` column to the scan log and include it in personal-data exports.
 * Add an observation mode that logs what Spamtroll would do to comments without changing WordPress moderation; off by default, so existing sites keep their current behaviour.
 
@@ -135,6 +145,9 @@ The visible text and textarea values, the email address and the name. Hidden, pa
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds Jetpack Forms, Contact Form 7 with Flamingo and Gravity Forms scanning, plus a helper for custom forms. New integrations are off by default; existing settings and log data are unchanged.
 
 = 0.2.1 =
 WordPress 7.1 compatibility, multisite cleanup and directory package improvements.

@@ -29,6 +29,8 @@ if ('single' === $phase) {
     $assert(is_plugin_active('spamtroll/spamtroll.php'), 'Packaged plugin activates');
     $assert(0 === Spamtroll_Settings::int('enabled'), 'Fresh install sends no visitor data');
     $assert(false !== wp_next_scheduled('spamtroll_cleanup_logs'), 'Daily cleanup scheduled');
+    $assert(0 === Spamtroll_Settings::int('check_jetpack'), 'Jetpack Forms integration is off by default');
+    $assert(0 === Spamtroll_Settings::int('check_gravity_forms'), 'Gravity Forms integration is off by default');
 
     $settings = Spamtroll_Settings::all();
     $settings['api_key'] = 'synthetic-local-test-key';
@@ -76,10 +78,28 @@ if ('single' === $phase) {
     $assert('spam' === apply_filters('pre_comment_approved', 1, $comment), 'WordPress comment hooks enforce API verdict');
     $logs = $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
     $assert(1 === (int) $logs, 'Scan inserts a real database log row');
+
+    $form_verdict = spamtroll_check_submission([
+        [ 'type' => 'name', 'name' => 'name', 'value' => 'QA' ],
+        [ 'type' => 'email', 'name' => 'email', 'value' => 'subject@example.test' ],
+        [ 'type' => 'textarea', 'name' => 'message', 'value' => 'Synthetic lifecycle form spam example' ],
+    ], [
+        'integration' => 'lifecycle-form',
+        'form_id' => 9,
+        'ip' => '198.51.100.44',
+        'spam_store' => true,
+    ]);
+    $assert($form_verdict->is_blocked(), 'Custom form helper enforces the API verdict');
+    $form_row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE content_type = %s", 'contact_form'), ARRAY_A);
+    $assert(is_array($form_row), 'Custom form scan writes a contact_form row');
+    $assert('lifecycle-form' === ($form_row['integration'] ?? ''), 'Custom form row records its integration');
+    $assert('block' === ($form_row['action_taken'] ?? ''), 'Custom form row records the filed action');
+
     $export = (new Spamtroll_Privacy())->export('subject@example.test');
-    $assert(1 === count($export['data']), 'WordPress privacy export includes scan');
+    $assert(2 === count($export['data']), 'WordPress privacy export includes comment and form scans');
     $erase = (new Spamtroll_Privacy())->erase('subject@example.test');
-    $assert($erase['items_removed'], 'WordPress privacy erasure removes scan');
+    $assert($erase['items_removed'], 'WordPress privacy erasure removes comment and form scans');
+    $assert(0 === (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}"), 'Erasure leaves no scan rows behind');
     WP_CLI::success('Single-site lifecycle verified without API credentials or outbound scans.');
     return;
 }

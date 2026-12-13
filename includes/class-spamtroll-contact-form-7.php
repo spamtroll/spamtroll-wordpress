@@ -15,6 +15,14 @@ declare(strict_types=1);
  * It is the same mechanism CF7's own checks use, so the reason appears next to
  * the submission instead of only in this plugin's log.
  *
+ * Flamingo is the one form store this adapter can use. Without it, a contact
+ * form has no moderation queue, so only a `block` verdict is enforced and a
+ * `moderate` verdict is delivered. With it, a `moderate` verdict is filed in
+ * Flamingo's spam folder as well: a human can review the message there, which
+ * is a better outcome than delivering borderline content unchecked. The
+ * Flamingo entry id is attached to the scan row, so marking it "not spam"
+ * (or back to spam) in Flamingo can feed the correction back to the API.
+ *
  * @package Spamtroll
  *
  * @since   1.1.0
@@ -29,19 +37,48 @@ if (! defined('ABSPATH')) {
  */
 final class Spamtroll_Contact_Form_7
 {
+    /**
+     * Flamingo stores inbound messages with this post status.
+     */
+    private const FLAMINGO_SPAM_STATUS = 'flamingo-spam';
+
     private Spamtroll_Forms $forms;
 
-    public function __construct(Spamtroll_Forms $forms)
+    /**
+     * Set when Flamingo is active, so the adapter can use its spam folder.
+     *
+     * Explicit rather than inferred on every call: the value decides whether
+     * a `moderate` verdict is filed or delivered, and flipping it between
+     * two hooks for the same submission would produce an inconsistent log.
+     */
+    private bool $flamingo_active;
+
+    /**
+     * Submission the API scored for the CF7 request being processed.
+     *
+     * `wpcf7_spam` runs before Flamingo saves the entry, so the entry id is
+     * attached by `wpcf7_after_flamingo` afterwards. The window is one
+     * request.
+     */
+    private ?string $last_submission_id = null;
+
+    public function __construct(Spamtroll_Forms $forms, ?bool $flamingo_active = null)
     {
         $this->forms = $forms;
+        $this->flamingo_active = $flamingo_active ?? Spamtroll_Forms::flamingo_active();
     }
 
     /**
-     * Hook into Contact Form 7.
+     * Hook into Contact Form 7 and, when present, Flamingo.
      */
     public function init(): void
     {
         add_filter('wpcf7_spam', [ $this, 'filter_spam' ], 10, 2);
+
+        if ($this->flamingo_active) {
+            add_action('wpcf7_after_flamingo', [ $this, 'attach_flamingo_entry' ], 10, 1);
+            add_action('transition_post_status', [ $this, 'on_flamingo_status_change' ], 10, 3);
+        }
     }
 
     /**
@@ -79,17 +116,27 @@ final class Spamtroll_Contact_Form_7
                 return false;
             }
 
-            $verdict = $this->forms->scan(Spamtroll_Form_Submission::from_fields(
-                Spamtroll_Forms::INTEGRATION_CONTACT_FORM_7,
-                $fields,
-                Spamtroll_Scanner::client_ip(),
-                $this->form_id($submission),
-            ));
+            $verdict = $this->forms->scan(
+                Spamtroll_Form_Submission::from_fields(
+                    Spamtroll_Forms::INTEGRATION_CONTACT_FORM_7,
+                    $fields,
+                    Spamtroll_Scanner::client_ip(),
+                    $this->form_id($submission),
+                ),
+                $this->flamingo_active,
+            );
 
-            if (! $verdict->is_blocked()) {
-                // Safe and "suspicious under the balanced preset" both mean
-                // the message is sent. CF7 has no pending queue, so there is
-                // nothing to hold and no reason to touch the submission.
+            $this->last_submission_id = $verdict->submission_id;
+
+            if ($verdict->is_allowed()) {
+                // Safe content, and any verdict the configured preset maps
+                // to allow, is delivered normally.
+                return false;
+            }
+
+            if ($verdict->is_moderated() && ! $this->flamingo_active) {
+                // CF7 has no pending queue. Without Flamingo there is
+                // nowhere to hold a borderline message, so it is delivered.
                 return false;
             }
 
@@ -157,7 +204,7 @@ final class Spamtroll_Contact_Form_7
                 continue;
             }
 
-            $semantic = self::semantic_type($type, $name);
+            $semantic = Spamtroll_Form_Submission::type_for_label($type, $name);
             if (null === $semantic) {
                 continue;
             }
@@ -170,59 +217,6 @@ final class Spamtroll_Contact_Form_7
         }
 
         return $fields;
-    }
-
-    /**
-     * Map a CF7 tag type and name onto the scanner's semantic field types.
-     */
-    private static function semantic_type(string $type, string $name): ?string
-    {
-        if ('email' === $type || self::looks_like_email($name)) {
-            return Spamtroll_Form_Submission::TYPE_EMAIL;
-        }
-
-        if ('name' === $type || self::looks_like_name($name)) {
-            return Spamtroll_Form_Submission::TYPE_NAME;
-        }
-
-        return match ($type) {
-            'text' => Spamtroll_Form_Submission::TYPE_TEXT,
-            'textarea' => Spamtroll_Form_Submission::TYPE_TEXTAREA,
-            default => null,
-        };
-    }
-
-    /**
-     * Conventional CF7 name fields.
-     *
-     * The stock template's `your-name` is the common case; sites often use
-     * `name`, `full-name` or a `*-name` variant. A text field called
-     * `company-name` is treated as the name too, which is the least
-     * surprising reading of the field.
-     */
-    private static function looks_like_name(string $name): bool
-    {
-        $name = strtolower(str_replace('_', '-', $name));
-
-        if (in_array($name, [ 'name', 'your-name', 'full-name', 'fullname', 'first-name', 'last-name', 'sender-name', 'contact-name' ], true)) {
-            return true;
-        }
-
-        return 1 === preg_match('/(^|-)name$/', $name);
-    }
-
-    /**
-     * Conventional CF7 email fields, for forms that use a text tag.
-     */
-    private static function looks_like_email(string $name): bool
-    {
-        $name = strtolower(str_replace('_', '-', $name));
-
-        if (in_array($name, [ 'email', 'your-email', 'e-mail', 'your-e-mail', 'contact-email' ], true)) {
-            return true;
-        }
-
-        return 1 === preg_match('/(^|-)e?mail$/', $name);
     }
 
     /**
@@ -292,6 +286,88 @@ final class Spamtroll_Contact_Form_7
         $id = $contact_form->id();
 
         return is_numeric($id) ? (int) $id : null;
+    }
+
+    /**
+     * Attach the Flamingo inbound message to the scan row.
+     *
+     * CF7 fires `wpcf7_after_flamingo` after Flamingo has saved the message,
+     * including a spam message. The inbound id is what a moderator later
+     * changes status on, so it is the identifier the feedback lookup needs.
+     *
+     * @param array<string, mixed> $result Flamingo submission result.
+     */
+    public function attach_flamingo_entry($result): void
+    {
+        if (null === $this->last_submission_id || ! is_array($result)) {
+            return;
+        }
+
+        $inbound_id = isset($result['flamingo_inbound_id']) && is_numeric($result['flamingo_inbound_id'])
+            ? (int) $result['flamingo_inbound_id']
+            : 0;
+
+        if ($inbound_id <= 0) {
+            return;
+        }
+
+        try {
+            Spamtroll_Logger::attach_form_entry(
+                Spamtroll_Forms::INTEGRATION_CONTACT_FORM_7,
+                $inbound_id,
+                $this->last_submission_id,
+            );
+        } catch (\Throwable $e) {
+            self::debug('Flamingo entry attachment failed: ' . $e->getMessage());
+        } finally {
+            $this->last_submission_id = null;
+        }
+    }
+
+    /**
+     * Feed a Flamingo spam/not-spam decision back to the API.
+     *
+     * Flamingo's own `unspam()` and `spam()` both save the post, so a real
+     * status change is the moderator's judgement. The initial insert goes
+     * from `new` to a status and is deliberately not treated as one.
+     *
+     * @param string $new_status New post status.
+     * @param string $old_status Previous post status.
+     * @param mixed $post The inbound message post.
+     */
+    public function on_flamingo_status_change($new_status, $old_status, $post): void
+    {
+        try {
+            if (! is_object($post) || ! isset($post->post_type) || 'flamingo_inbound' !== $post->post_type) {
+                return;
+            }
+
+            $new_status = (string) $new_status;
+            $old_status = (string) $old_status;
+
+            $label = match (true) {
+                self::FLAMINGO_SPAM_STATUS === $new_status && 'publish' === $old_status => Spamtroll_Feedback::LABEL_SPAM,
+                'publish' === $new_status && self::FLAMINGO_SPAM_STATUS === $old_status => Spamtroll_Feedback::LABEL_HAM,
+                default => null,
+            };
+
+            if (null === $label || ! isset($post->ID) || ! is_numeric($post->ID)) {
+                return;
+            }
+
+            $submission_id = Spamtroll_Logger::submission_id_for_form(
+                Spamtroll_Forms::INTEGRATION_CONTACT_FORM_7,
+                (int) $post->ID,
+            );
+
+            if (null !== $submission_id) {
+                Spamtroll_Feedback::queue($submission_id, $label);
+            }
+        } catch (\Throwable $e) {
+            // Moderating a message must never fail because feedback could
+            // not be prepared. The status change itself is already saved.
+            self::debug('Flamingo feedback lookup failed: ' . $e->getMessage());
+        }
     }
 
     /**

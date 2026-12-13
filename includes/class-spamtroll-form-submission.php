@@ -96,6 +96,67 @@ final class Spamtroll_Form_Submission
     }
 
     /**
+     * Map a builder's field type and name onto a scanner field type.
+     *
+     * Builders disagree about names far more than about types. A `text` tag
+     * called `your-name` is still a name, and a text field called `email` is
+     * still an email address, so the conventional names are recognized here
+     * once instead of in every adapter. Anything that is not visible prose
+     * or an identity field returns null and is skipped by the caller.
+     */
+    public static function type_for_label(string $type, string $name): ?string
+    {
+        $type = strtolower($type);
+
+        if ('email' === $type || self::looks_like_email($name)) {
+            return self::TYPE_EMAIL;
+        }
+
+        if ('name' === $type || self::looks_like_name($name)) {
+            return self::TYPE_NAME;
+        }
+
+        return match ($type) {
+            'text' => self::TYPE_TEXT,
+            'textarea' => self::TYPE_TEXTAREA,
+            default => null,
+        };
+    }
+
+    /**
+     * Conventional name fields.
+     *
+     * The stock Contact Form 7 template's `your-name` is the common case;
+     * sites often use `name`, `full-name` or a `*-name` variant. A text field
+     * called `company-name` is treated as the name too, which is the least
+     * surprising reading of the field.
+     */
+    public static function looks_like_name(string $name): bool
+    {
+        $name = strtolower(str_replace('_', '-', $name));
+
+        if (in_array($name, [ 'name', 'your-name', 'full-name', 'fullname', 'first-name', 'last-name', 'sender-name', 'contact-name' ], true)) {
+            return true;
+        }
+
+        return 1 === preg_match('/(^|-)name$/', $name);
+    }
+
+    /**
+     * Conventional email fields, for forms that use a text field.
+     */
+    public static function looks_like_email(string $name): bool
+    {
+        $name = strtolower(str_replace('_', '-', $name));
+
+        if (in_array($name, [ 'email', 'your-email', 'e-mail', 'your-e-mail', 'contact-email' ], true)) {
+            return true;
+        }
+
+        return 1 === preg_match('/(^|-)e?mail$/', $name);
+    }
+
+    /**
      * Concatenate visible prose, and pick the first email and name.
      *
      * Order follows the builder's field order, so the text reads the way the

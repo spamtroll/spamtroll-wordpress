@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Plugin Name: Spamtroll Anti-Spam
  * Plugin URI:  https://spamtroll.io
  * Description: Real-time spam detection for comments, registrations and contact forms powered by the Spamtroll API.
- * Version:     1.0.1
+ * Version:     1.1.0
  * Author:      Spamtroll
  * Author URI:  https://spamtroll.io
  * License:     MIT
@@ -26,7 +26,7 @@ if (! defined('ABSPATH')) {
 /**
  * Plugin version.
  */
-define('SPAMTROLL_VERSION', '1.0.1');
+define('SPAMTROLL_VERSION', '1.1.0');
 
 /**
  * Plugin directory path (with trailing slash).
@@ -118,6 +118,8 @@ require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-form-submission.ph
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-forms.php';
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-contact-form-7.php';
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-wpforms.php';
+require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-jetpack-forms.php';
+require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-gravity-forms.php';
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-feedback.php';
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-privacy.php';
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-admin.php';
@@ -164,6 +166,8 @@ function spamtroll_activate_single_site(): void
             'check_registrations' => 1,
             'check_contact_form_7' => 0,
             'check_wpforms' => 0,
+            'check_jetpack' => 0,
+            'check_gravity_forms' => 0,
             'observation_mode' => 0,
             'sensitivity' => Spamtroll_Action_Map::PRESET_BALANCED,
             'bypass_roles' => [ 'administrator', 'editor' ],

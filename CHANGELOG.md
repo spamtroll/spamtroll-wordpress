@@ -13,25 +13,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Refer to the [Spamtroll limits and quotas FAQ](https://spamtroll.io/faq#limits) for current scan allowances and reset times.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-13
 
 ### Added
 
-- Native Contact Form 7 and WPForms integrations. Each builder has its own
-  toggle, shown only while that plugin is active, and both default to off so
-  an existing installation keeps behaving exactly as before. The shared scan
-  path sends the visible text/textarea values, the email field and the name
-  field, skips hidden/password/file/consent/payment fields, reuses the
-  scanner's circuit breaker, latency budget and 300-second verdict cache, and
-  checks a submission once even if the builder fires more than one hook.
-  A blocked Contact Form 7 submission returns `true` from `wpcf7_spam` and
-  records Spamtroll's reason with `WPCF7_Submission::add_spam_log()`; a blocked
-  WPForms submission adds a header error through `wpforms_process`, so the
-  entry is not stored or emailed and the visitor sees a form error rather than
-  a false success. `suspicious` is an allow for contact forms under the
-  Lenient and Balanced presets because forms have no moderation queue; under
-  Strict it blocks. Every failure path stays fail-open. Verified with Contact
-  Form 7 6.2.6 and WPForms Lite 2.0.5.3.
+- Native Contact Form 7, Jetpack Forms, Gravity Forms and WPForms
+  integrations. Each builder has its own toggle, shown only while that plugin
+  is active, and every toggle defaults to off so an existing installation
+  keeps behaving exactly as before. The shared scan path sends the visible
+  text/textarea values, the email field and the name field, skips
+  hidden/password/file/consent/payment fields, reuses the scanner's circuit
+  breaker, latency budget and 300-second verdict cache, and checks a
+  submission once even if the builder fires more than one hook.
+- A builder with its own spam store files both `block` and `moderate`
+  verdicts there: Jetpack Forms uses its Feedback spam folder, Gravity Forms
+  sets the entry status to spam, and Contact Form 7 uses Flamingo's spam
+  folder when Flamingo is active. Contact Form 7 without Flamingo and WPForms
+  Lite have no persistent store, so they refuse only a `block` verdict and
+  deliver `moderate` normally. The log's `action_taken` records the action the
+  builder actually took.
+- Moderator feedback for form entries. The Flamingo inbound id, Jetpack
+  feedback post id and Gravity Forms entry id are attached to the scan row,
+  and the first spam/not-spam status change is queued through the existing
+  feedback cron when **Send moderator feedback** is enabled.
+- `spamtroll_check_submission()`, a public helper that runs a normalized field
+  list through the same fail-open path, and the
+  `spamtroll_check_form_submission` filter for replacing the returned verdict.
+  Third-party forms can use both without a native adapter.
 - An `integration` column in the scan log (schema version 4), filled for
   contact-form rows and shown on the Logs screen. Personal-data exports include
   it; erasure already covers those rows by email address.
@@ -43,8 +51,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and observation rows stay distinguishable without a second log entry.
   Existing installations default to off and keep enforcing as before;
   switching observation off restores the selected sensitivity policy.
-  Registrations remain enforced, and contact forms continue to block a
-  `blocked` verdict while observation is on.
+  Registrations remain enforced, and contact forms continue to follow their
+  own integration policy while observation is on.
+
+### Changed
+
+- Contact Form 7 with Flamingo now files a `moderate` verdict in Flamingo's
+  spam folder instead of delivering it. Without Flamingo, Contact Form 7
+  behavior is unchanged.
+
+### Verified
+
+- Contact Form 7 6.2.6, Flamingo 2.6.4 and Jetpack 16.5 with Forms on
+  WordPress 7.1.5. WPForms Lite 2.0.5.3 remains covered by the T-220
+  verification. Gravity Forms is covered by the automated suite only; a live
+  licence was not available for the lab.
+
+### Upgrade notes
+
+- No database migration is required beyond the schema version 4 upgrade that
+  adds the `integration` column. Existing settings are preserved, and the new
+  Jetpack Forms and Gravity Forms toggles start off.
 
 ## [0.2.1] - 2026-10-11
 
