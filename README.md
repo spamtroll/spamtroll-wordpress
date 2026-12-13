@@ -4,7 +4,7 @@
 [![WordPress](https://img.shields.io/badge/WordPress-6.0%2B-blue.svg)](https://wordpress.org)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-purple.svg)](https://php.net)
 
-Real-time spam detection for WordPress comments and user registrations, powered by the [Spamtroll API](https://spamtroll.io).
+Real-time spam detection for WordPress comments, user registrations and contact forms, powered by the [Spamtroll API](https://spamtroll.io).
 
 ## Scan limits
 
@@ -16,6 +16,7 @@ request limits.
 - **Comment scanning** — automatically checks incoming comments for spam using the Spamtroll API
 - **Observation mode** — scan comments and record what Spamtroll would do without changing WordPress moderation, then switch enforcement on when you trust the verdicts
 - **Registration scanning** — blocks spam bots from creating accounts on your site
+- **Contact form scanning** — native Contact Form 7 and WPForms integrations, each switched on independently, with the same scanner, circuit breaker and fail-open behaviour as comments
 - **The API's verdict, not a local guess** — the plugin acts on the `blocked` / `suspicious` / `safe` status the backend returns, so the thresholds you set for the platform in your Spamtroll dashboard are the thresholds your site enforces
 - **One sensitivity preset** — decides only how borderline content is treated
 - **Role-based bypass** — skip scanning for trusted roles (administrators, editors, etc.)
@@ -114,13 +115,58 @@ The setting is off by default, and a site that has never saved it keeps
 enforcing exactly as it did before the setting existed. Turning it off restores
 the selected **Sensitivity** policy immediately.
 
-### 3. Bypass Settings
+### 3. Contact Form Integrations
+
+The plugin can scan messages sent through Contact Form 7 and WPForms. Each
+integration has its own toggle and is off by default; the toggle only appears
+while the matching form plugin is active.
+
+| Setting | Description | Default |
+|---|---|---|
+| Contact Form 7 | Scan Contact Form 7 submissions | Off |
+| WPForms | Scan WPForms submissions | Off |
+
+Supported versions, verified against the versions in brackets:
+
+- **Contact Form 7 5.2 or newer** (tested with 6.2.6). The adapter uses the
+  `wpcf7_spam` filter and `WPCF7_Submission::add_spam_log()`.
+- **WPForms Lite 1.8 or newer** (tested with 2.0.5.3). The adapter uses the
+  `wpforms_process` action and WPForms' own form-error array.
+
+The scan sends the visible `text` and `textarea` values as one message, the
+first `email` field as the email address, and the first `name` field as the
+name. Hidden, password, file, consent and payment fields are never sent. A
+form with no visible text or textarea value is allowed through without an API
+call.
+
+Both builders use the same scanner as comments: the same latency budget,
+circuit breaker, 300-second verdict cache, role-based bypass and fail-open
+guarantees. A submission is scanned once even if a builder fires more than one
+hook for it.
+
+| Verdict | Contact Form 7 | WPForms |
+|---|---|---|
+| `safe` | Sent normally | Sent normally |
+| `suspicious` under Lenient or Balanced (`moderate`) | Sent normally — contact forms have no moderation queue | Sent normally |
+| `blocked`, or `suspicious` under Strict | Marked as spam, reason added to CF7's spam log, no notification sent | Form error shown, entry not stored and notification not sent |
+| API timeout, outage, bad key, quota or any other failure | Sent normally (fail-open) | Sent normally (fail-open) |
+
+Contact Form 7 stores a blocked submission in Flamingo's spam folder when
+Flamingo is active. WPForms Lite has no persistent spam store, so a blocked
+submission is refused with an error instead of being filed; the setting
+description says so rather than implying a folder that does not exist.
+
+Observation mode does not change contact-form behaviour: it is a comment
+moderation dry run, and forms continue to block a `blocked` verdict while it is
+on.
+
+### 4. Bypass Settings
 
 Select which WordPress user roles should bypass spam scanning entirely. By
 default, **Administrator** and **Editor** roles are bypassed. Unticking every
 role means exactly that: nobody bypasses the scan.
 
-### 4. Advanced
+### 5. Advanced
 
 | Setting | Description | Default |
 |---|---|---|
@@ -147,6 +193,12 @@ uses for spam, then compare the proposed actions in **Spamtroll → Logs**. Turn
 it off when you are satisfied; the next comment follows the Sensitivity policy
 again.
 
+To verify a contact-form integration, enable it under **Contact Form
+Integrations**, submit the form while signed out, and check the new row in
+**Spamtroll → Logs**. The Integration column names the builder. A message
+containing the platform's spam test token is refused by the form; a normal
+message is sent.
+
 WordPress moderators can mark comments as spam and restore them in **Comments**.
 When feedback is enabled, the plugin queues the first correction for each
 scanned comment through WP-Cron. If **Not Spam** moves a comment to Pending,
@@ -161,13 +213,13 @@ Navigate to **Spamtroll → Logs** to see all scan results. You can filter by st
 - **Suspicious** — items flagged for review
 - **Safe** — items that passed scanning
 
-Each log entry shows the date, content type, IP address, status, spam score, action taken, and a content preview. In observation mode the Action column also shows the proposed action, such as “Would be: spam (observation)”.
+Each log entry shows the date, content type, integration, IP address, status, spam score, action taken, and a content preview. In observation mode the Action column also shows the proposed action, such as “Would be: spam (observation)”.
 
 ## How It Works
 
-1. When a comment is submitted or a user registers, the plugin sends the content, IP address, username, and email to the Spamtroll API
+1. When a comment is submitted, a user registers or a supported contact form is sent, the plugin sends the content, IP address, username and email to the Spamtroll API
 2. The API answers with a verdict — **blocked**, **suspicious** or **safe** — plus the raw score, the detection symbols and the threat categories
-3. The sensitivity preset turns that verdict into an action: mark as spam, hold for moderation, or publish
+3. The sensitivity preset turns that verdict into an action: mark as spam, hold for moderation, or publish. Contact forms have no moderation queue, so `moderate` is an allow there and only `block` refuses the message
 4. In observation mode that action is recorded as a proposal instead of being applied, and the comment keeps the approval status WordPress would have given it
 5. The result is logged to the database for review, and the identifier of the scan is kept so a moderator's later correction can be fed back
 6. Identical resubmissions from the same address reuse the verdict for five minutes, so a bot replaying one payload does not burn the scan quota
@@ -185,9 +237,10 @@ says so — silence is not an acceptable way for an anti-spam plugin to fail.
 ## Privacy
 
 The plugin sends the submitted text, the visitor's IP address, their email
-address and their chosen username to `api.spamtroll.io`, and keeps the result
-— including the IP, the email and a 500-character excerpt of the text — in its
-own table for the configured retention period.
+address and their chosen username — or, for a contact form, the name field —
+to `api.spamtroll.io`, and keeps the result — including the IP, the email and a
+500-character excerpt of the text — in its own table for the configured
+retention period.
 
 Those records are wired into WordPress's own privacy tools, so
 **Tools → Export Personal Data** and **Tools → Erase Personal Data** cover
@@ -202,11 +255,14 @@ spamtroll-wordpress/
 ├── uninstall.php              # Clean uninstall (removes all data)
 ├── includes/
 │   ├── class-spamtroll-admin.php          # Admin settings & logs UI
-│   ├── class-spamtroll-api-client.php     # HTTP client for Spamtroll API
-│   ├── class-spamtroll-api-exception.php  # Custom exception handling
-│   ├── class-spamtroll-api-response.php   # Response wrapper & score normalization
+│   ├── class-spamtroll-scanner.php        # Comment, registration & form scanning
+│   ├── class-spamtroll-form-submission.php # Shared form field mapping
+│   ├── class-spamtroll-forms.php          # Shared contact-form scan/log path
+│   ├── class-spamtroll-contact-form-7.php # Contact Form 7 adapter
+│   ├── class-spamtroll-wpforms.php        # WPForms adapter
 │   ├── class-spamtroll-logger.php         # Database logging
-│   └── class-spamtroll-scanner.php        # Comment & registration scanning logic
+│   ├── class-spamtroll-privacy.php        # Personal-data export & erasure
+│   └── class-spamtroll-verdict.php        # Verdict type & fail-open guarantee
 ├── assets/
 │   ├── css/admin.css          # Admin panel styles
 │   └── js/admin.js            # Admin panel scripts (test connection)
@@ -232,11 +288,30 @@ Visit [spamtroll.io](https://spamtroll.io) to create an account and obtain your 
 
 ### Will this plugin slow down my site?
 
-The plugin makes a single API call per comment or registration. The default timeout is 5 seconds. If the API is slow or unreachable, the content is allowed through immediately without blocking the user experience.
+The plugin makes a single API call per comment, registration or contact-form
+submission. The default latency budget is 3 seconds, retries included. If the
+API is slow or unreachable, the content is allowed through immediately without
+blocking the user experience.
 
 ### Does this work with custom comment forms?
 
 Yes, as long as the form uses WordPress's standard comment submission hooks (`preprocess_comment` and `pre_comment_approved`).
+
+### Which contact form plugins are supported?
+
+Contact Form 7 5.2 or newer and WPForms Lite 1.8 or newer are supported
+natively. Each integration has its own setting and is off by default. The scan
+sees only visible text and textarea fields, the email field and the name field;
+hidden, password, file, consent and payment fields are skipped.
+
+### What happens to a blocked contact-form message?
+
+Contact Form 7 marks the submission as spam, adds Spamtroll's reason to its own
+spam log, and sends no notification. WPForms shows a form error and does not
+store or email the entry; WPForms Lite has no spam folder. A suspicious verdict
+is allowed through under the Lenient and Balanced presets because contact forms
+have no moderation queue; under Strict it is blocked. An API failure never
+blocks a contact-form message.
 
 ### Can I use this alongside other anti-spam plugins?
 

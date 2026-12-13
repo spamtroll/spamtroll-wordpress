@@ -8,15 +8,15 @@ Stable tag: 1.0.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
-Real-time spam detection for comments and user registrations, powered by the Spamtroll API.
+Real-time spam detection for comments, user registrations and contact forms, powered by the Spamtroll API.
 
 == Description ==
 
-Spamtroll checks incoming comments and registrations against the Spamtroll API and acts on the verdict it gets back: mark as spam, hold for moderation, or publish. The scoring happens on the server side, where it can see traffic across every site using the service, so the thresholds you set for your platform in the Spamtroll dashboard are the thresholds this plugin enforces.
+Spamtroll checks incoming comments, registrations and contact-form messages against the Spamtroll API and acts on the verdict it gets back: mark as spam, hold for moderation, or publish. The scoring happens on the server side, where it can see traffic across every site using the service, so the thresholds you set for your platform in the Spamtroll dashboard are the thresholds this plugin enforces.
 
 = What it does =
 
-* Scans comments and user registrations
+* Scans comments, user registrations and supported contact forms
 * Acts on the API's verdict — `blocked`, `suspicious` or `safe` — rather than re-deriving one locally
 * Offers an observation mode that logs what Spamtroll would do to comments without changing WordPress moderation
 * One sensitivity preset decides only how borderline content is treated
@@ -24,6 +24,14 @@ Spamtroll checks incoming comments and registrations against the Spamtroll API a
 * Feeds a moderator's "Spam" and "Not spam" corrections back to the API, so detection improves for your platform
 * Keeps a searchable log of every scan, pruned automatically
 * Ships an admin notice when scanning has stopped working, instead of failing quietly
+
+= Contact forms =
+
+Contact Form 7 (5.4 or newer, tested with 6.2.6) and WPForms Lite (1.8 or newer, tested with 2.0.5.3) are supported natively. Each integration has its own setting and is off by default; the toggle appears only while the matching form plugin is active.
+
+The scan sends the visible `text` and `textarea` values as one message, the first `email` field as the email address, and the first `name` field as the name. Hidden, password, file, consent and payment fields are not sent. A form with no visible text or textarea value is allowed through without a scan.
+
+A `blocked` verdict refuses the message in the builder's own way. Contact Form 7 marks it as spam, adds Spamtroll's reason to its spam log, and sends no notification. WPForms shows a form error and does not store or email the entry; WPForms Lite has no persistent spam folder. A `suspicious` verdict is allowed through under the Lenient and Balanced presets because contact forms have no moderation queue; under Strict it is blocked. Any API failure lets the message through unscanned.
 
 = Fail-open by design =
 
@@ -42,6 +50,8 @@ Observation covers comments only; registrations are still checked and blocked as
 This plugin sends data to the Spamtroll API at `https://api.spamtroll.io` (or to a self-hosted instance, if you configure one), which is required for it to work at all.
 
 **What is sent, and when:** every time a visitor submits a comment or registers an account, the plugin sends the submitted text, the visitor's IP address, their email address, their chosen username, and a label saying whether this was a comment or a registration.
+
+When a contact-form integration is enabled and a visitor submits that form, the plugin sends the visible text and textarea values as one message, the email address from the email field, the name from the name field, the visitor's IP address, and a `contact_form` label. Hidden, password, file, consent and payment fields are not sent. The form plugin's name is stored in the local log, not sent to the API.
 
 If you leave "Send moderator feedback" enabled, then when a moderator marks a comment as spam or restores it, the plugin also sends the identifier of the earlier scan and the moderator's verdict. The comment text is not re-sent.
 
@@ -81,9 +91,19 @@ Change the spam threshold for your platform in the Spamtroll dashboard. The **Se
 
 Yes. Turn on **Observation Mode** under Detection Settings. Comments are scanned and the verdict, score and proposed action appear in **Spamtroll → Logs**, but WordPress moderation is unchanged. Turn it off to enforce Spamtroll's decisions again. Registrations are not covered by observation mode and are still blocked when the API says so.
 
+= Does it work with Contact Form 7 and WPForms? =
+
+Yes. Contact Form 7 5.2+ and WPForms Lite 1.8+ are supported natively, each with its own setting under **Contact Form Integrations**. A blocked Contact Form 7 submission is marked as spam with the reason in its spam log; a blocked WPForms submission shows a form error and is not stored or emailed. WPForms Lite has no spam folder. Suspicious submissions are sent normally under the Lenient and Balanced presets because contact forms have no moderation queue. If the API is unavailable, the message is sent unscanned.
+
+= What fields from a contact form are scanned? =
+
+The visible text and textarea values, the email address and the name. Hidden, password, file, consent and payment fields are skipped, and a form with no visible text or textarea value is not scanned.
+
 == Changelog ==
 
 = Unreleased =
+* Add native Contact Form 7 and WPForms integrations, each off by default and visible only while its plugin is active. Blocked submissions are refused by the builder; suspicious and fail-open submissions are sent normally.
+* Add an `integration` column to the scan log and include it in personal-data exports.
 * Add an observation mode that logs what Spamtroll would do to comments without changing WordPress moderation; off by default, so existing sites keep their current behaviour.
 
 = 1.0.1 =

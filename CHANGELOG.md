@@ -17,6 +17,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Native Contact Form 7 and WPForms integrations. Each builder has its own
+  toggle, shown only while that plugin is active, and both default to off so
+  an existing installation keeps behaving exactly as before. The shared scan
+  path sends the visible text/textarea values, the email field and the name
+  field, skips hidden/password/file/consent/payment fields, reuses the
+  scanner's circuit breaker, latency budget and 300-second verdict cache, and
+  checks a submission once even if the builder fires more than one hook.
+  A blocked Contact Form 7 submission returns `true` from `wpcf7_spam` and
+  records Spamtroll's reason with `WPCF7_Submission::add_spam_log()`; a blocked
+  WPForms submission adds a header error through `wpforms_process`, so the
+  entry is not stored or emailed and the visitor sees a form error rather than
+  a false success. `suspicious` is an allow for contact forms under the
+  Lenient and Balanced presets because forms have no moderation queue; under
+  Strict it blocks. Every failure path stays fail-open. Verified with Contact
+  Form 7 6.2.6 and WPForms Lite 2.0.5.3.
+- An `integration` column in the scan log (schema version 4), filled for
+  contact-form rows and shown on the Logs screen. Personal-data exports include
+  it; erasure already covers those rows by email address.
 - Observation mode for comments. When it is on, every comment is still
   scanned and the existing log records the verdict, the score and the action
   Spamtroll would have taken — `approve`, `hold` or `spam` — but the comment's
@@ -25,7 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and observation rows stay distinguishable without a second log entry.
   Existing installations default to off and keep enforcing as before;
   switching observation off restores the selected sensitivity policy.
-  Registrations remain enforced.
+  Registrations remain enforced, and contact forms continue to block a
+  `blocked` verdict while observation is on.
 
 ## [0.2.1] - 2026-10-11
 
