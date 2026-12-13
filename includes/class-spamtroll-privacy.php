@@ -145,7 +145,7 @@ final class Spamtroll_Privacy
         $content = '<p class="privacy-policy-tutorial">'
             . esc_html__('Suggested text for sites using Spamtroll Anti-Spam.', 'spamtroll')
             . '</p><p>'
-            . esc_html__('When you leave a comment or register an account, this site sends the text you submitted, your IP address, your email address and your chosen username to Spamtroll (spamtroll.io) so it can be checked for spam. Spamtroll is a third-party service; see https://spamtroll.io/privacy for how it handles that data.', 'spamtroll')
+            . esc_html__('When you leave a comment, register an account or send a message through a contact form, this site sends the text you submitted, your IP address, your email address and your chosen username or name to Spamtroll (spamtroll.io) so it can be checked for spam. Spamtroll is a third-party service; see https://spamtroll.io/privacy for how it handles that data.', 'spamtroll')
             . '</p><p>'
             . sprintf(
                 /* translators: %d: number of days scan results are kept */
@@ -169,6 +169,7 @@ final class Spamtroll_Privacy
         $labels = [
             'created_at' => __('Checked at', 'spamtroll'),
             'content_type' => __('Submission type', 'spamtroll'),
+            'integration' => __('Form integration', 'spamtroll'),
             'ip_address' => __('IP address', 'spamtroll'),
             'email' => __('Email address', 'spamtroll'),
             'status' => __('Result', 'spamtroll'),

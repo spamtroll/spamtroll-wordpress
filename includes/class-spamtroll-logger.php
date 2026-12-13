@@ -27,7 +27,7 @@ class Spamtroll_Logger
      * exists on installs created after it — and every write that mentions
      * the column fails on the rest.
      */
-    public const SCHEMA_VERSION = 3;
+    public const SCHEMA_VERSION = 4;
 
     public const SCHEMA_OPTION = 'spamtroll_db_version';
 
@@ -54,6 +54,7 @@ class Spamtroll_Logger
 			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
 			user_id BIGINT(20) UNSIGNED DEFAULT NULL,
 			content_type VARCHAR(50) NOT NULL DEFAULT '',
+			integration VARCHAR(50) DEFAULT NULL,
 			content_id BIGINT(20) UNSIGNED DEFAULT NULL,
 			submission_id VARCHAR(36) DEFAULT NULL,
 			ip_address VARCHAR(46) DEFAULT NULL,
@@ -115,6 +116,7 @@ class Spamtroll_Logger
             $data = [
                 'user_id' => isset($entry['user_id']) && is_scalar($entry['user_id']) ? absint($entry['user_id']) : null,
                 'content_type' => self::text($entry, 'content_type', ''),
+                'integration' => self::text($entry, 'integration', null),
                 'content_id' => isset($entry['content_id']) && is_scalar($entry['content_id']) ? absint($entry['content_id']) : null,
                 'submission_id' => self::text($entry, 'submission_id', null),
                 'ip_address' => self::text($entry, 'ip_address', null),
@@ -130,7 +132,7 @@ class Spamtroll_Logger
                 'created_at' => current_time('mysql'),
             ];
 
-            $formats = [ '%d', '%s', '%d', '%s', '%s', '%s', '%s', '%f', '%f', '%s', '%s', '%s', '%s', '%s', '%s' ];
+            $formats = [ '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%f', '%f', '%s', '%s', '%s', '%s', '%s', '%s' ];
 
             return (bool) $wpdb->insert(self::get_table_name(), $data, $formats);
         } catch (\Throwable $e) {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Plugin Name: Spamtroll Anti-Spam
  * Plugin URI:  https://spamtroll.io
- * Description: Real-time spam detection for comments and registrations powered by the Spamtroll API.
+ * Description: Real-time spam detection for comments, registrations and contact forms powered by the Spamtroll API.
  * Version:     1.0.1
  * Author:      Spamtroll
  * Author URI:  https://spamtroll.io
@@ -114,6 +114,10 @@ require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-logger.php';
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-action-map.php';
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-verdict.php';
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-scanner.php';
+require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-form-submission.php';
+require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-forms.php';
+require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-contact-form-7.php';
+require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-wpforms.php';
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-feedback.php';
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-privacy.php';
 require_once SPAMTROLL_PLUGIN_DIR . 'includes/class-spamtroll-admin.php';
@@ -158,6 +162,8 @@ function spamtroll_activate_single_site(): void
             'timeout' => Spamtroll_Settings::DEFAULT_TIMEOUT,
             'check_comments' => 1,
             'check_registrations' => 1,
+            'check_contact_form_7' => 0,
+            'check_wpforms' => 0,
             'observation_mode' => 0,
             'sensitivity' => Spamtroll_Action_Map::PRESET_BALANCED,
             'bypass_roles' => [ 'administrator', 'editor' ],
@@ -218,6 +224,10 @@ function spamtroll_init_plugin(): void
 
     $scanner = new Spamtroll_Scanner();
     $scanner->init();
+
+    // Form adapters share the scanner's transport, breaker and cache. They
+    // register only for an active builder whose toggle is on.
+    (new Spamtroll_Forms($scanner))->init();
 
     // Privacy and feedback hooks are registered unconditionally. An export
     // or erasure request must be honoured even when scanning is switched

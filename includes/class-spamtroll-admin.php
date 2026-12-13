@@ -123,6 +123,25 @@ class Spamtroll_Admin
         add_settings_field('observation_mode', __('Observation Mode', 'spamtroll'), [ $this, 'render_field_observation_mode' ], 'spamtroll', 'spamtroll_detection');
         add_settings_field('sensitivity', __('Sensitivity', 'spamtroll'), [ $this, 'render_field_sensitivity' ], 'spamtroll', 'spamtroll_detection');
 
+        // Form integrations. A toggle only exists while its builder is
+        // active: showing "Scan Contact Form 7" on a site that does not have
+        // Contact Form 7 invites an administrator to enable protection that
+        // cannot run.
+        add_settings_section(
+            'spamtroll_forms',
+            __('Contact Form Integrations', 'spamtroll'),
+            [ $this, 'render_section_forms' ],
+            'spamtroll',
+        );
+
+        if (Spamtroll_Forms::contact_form_7_active()) {
+            add_settings_field('check_contact_form_7', __('Contact Form 7', 'spamtroll'), [ $this, 'render_field_check_contact_form_7' ], 'spamtroll', 'spamtroll_forms');
+        }
+
+        if (Spamtroll_Forms::wpforms_active()) {
+            add_settings_field('check_wpforms', __('WPForms', 'spamtroll'), [ $this, 'render_field_check_wpforms' ], 'spamtroll', 'spamtroll_forms');
+        }
+
         // Bypass Settings section.
         add_settings_section(
             'spamtroll_bypass',
@@ -171,6 +190,25 @@ class Spamtroll_Admin
         $sanitized['enabled'] = ! empty($input['enabled']) ? 1 : 0;
         $sanitized['check_comments'] = ! empty($input['check_comments']) ? 1 : 0;
         $sanitized['check_registrations'] = ! empty($input['check_registrations']) ? 1 : 0;
+
+        // The form toggles are rendered only while their builder is active.
+        // When it is not, a missing POST key means "the field was not on the
+        // form", not "the administrator unticked it", so the stored value is
+        // kept. An install that has never had either builder keeps the
+        // default 0 without a key ever being written.
+        foreach ([ 'check_contact_form_7', 'check_wpforms' ] as $form_setting) {
+            $active = 'check_contact_form_7' === $form_setting
+                ? Spamtroll_Forms::contact_form_7_active()
+                : Spamtroll_Forms::wpforms_active();
+
+            if ($active) {
+                $sanitized[ $form_setting ] = ! empty($input[ $form_setting ]) ? 1 : 0;
+            } else {
+                $stored_value = $stored[ $form_setting ] ?? 0;
+                $sanitized[ $form_setting ] = is_numeric($stored_value) ? ((int) $stored_value !== 0 ? 1 : 0) : 0;
+            }
+        }
+
         $sanitized['send_feedback'] = ! empty($input['send_feedback']) ? 1 : 0;
         $sanitized['trust_proxy'] = ! empty($input['trust_proxy']) ? 1 : 0;
         // Off unless the box was ticked. An install that predates this
@@ -343,6 +381,19 @@ class Spamtroll_Admin
     }
 
     /**
+     * Render the contact-form integrations section description.
+     */
+    public function render_section_forms(): void
+    {
+        echo '<p>' . esc_html__('Scan messages sent through supported contact forms. Each integration is off by default and can be enabled independently.', 'spamtroll') . '</p>';
+        echo '<p class="description">' . esc_html__('The scan sends the visible text and textarea fields, the email address and the name. Hidden, password, file, consent and payment fields are not sent. Blocked messages are refused by the form; suspicious messages are sent normally because contact forms have no moderation queue. If the API is unavailable, the message is sent unscanned.', 'spamtroll') . '</p>';
+
+        if (! Spamtroll_Forms::contact_form_7_active() && ! Spamtroll_Forms::wpforms_active()) {
+            echo '<p class="description">' . esc_html__('No supported contact form plugin is active. Install Contact Form 7 or WPForms Lite to enable an integration here.', 'spamtroll') . '</p>';
+        }
+    }
+
+    /**
      * Render bypass section description.
      */
     public function render_section_bypass(): void
@@ -447,6 +498,28 @@ class Spamtroll_Admin
         $value = Spamtroll_Settings::int('check_registrations', 1);
         echo '<label><input type="checkbox" name="spamtroll_settings[check_registrations]" value="1" ' . checked(1, $value, false) . ' /> '
             . esc_html__('Scan user registrations for spam', 'spamtroll') . '</label>';
+    }
+
+    /**
+     * Render the Contact Form 7 toggle.
+     */
+    public function render_field_check_contact_form_7(): void
+    {
+        $value = Spamtroll_Settings::int('check_contact_form_7', 0);
+        echo '<label><input type="checkbox" name="spamtroll_settings[check_contact_form_7]" value="1" ' . checked(1, $value, false) . ' /> '
+            . esc_html__('Scan Contact Form 7 submissions for spam', 'spamtroll') . '</label>';
+        echo '<p class="description">' . esc_html__('A blocked submission is marked as spam in Contact Form 7, the reason is added to its spam log, and no notification is sent. Safe and suspicious submissions are sent normally.', 'spamtroll') . '</p>';
+    }
+
+    /**
+     * Render the WPForms toggle.
+     */
+    public function render_field_check_wpforms(): void
+    {
+        $value = Spamtroll_Settings::int('check_wpforms', 0);
+        echo '<label><input type="checkbox" name="spamtroll_settings[check_wpforms]" value="1" ' . checked(1, $value, false) . ' /> '
+            . esc_html__('Scan WPForms submissions for spam', 'spamtroll') . '</label>';
+        echo '<p class="description">' . esc_html__('A blocked submission shows the form error and is not stored or emailed. WPForms Lite has no spam folder, so blocked messages are refused rather than filed. Safe and suspicious submissions are sent normally.', 'spamtroll') . '</p>';
     }
 
     /**
@@ -709,6 +782,7 @@ class Spamtroll_Admin
 						<th style="width:50px;"><?php esc_html_e('ID', 'spamtroll'); ?></th>
 						<th><?php esc_html_e('Date', 'spamtroll'); ?></th>
 						<th><?php esc_html_e('Type', 'spamtroll'); ?></th>
+						<th><?php esc_html_e('Integration', 'spamtroll'); ?></th>
 						<th><?php esc_html_e('IP', 'spamtroll'); ?></th>
 						<th><?php esc_html_e('Status', 'spamtroll'); ?></th>
 						<th><?php esc_html_e('Score', 'spamtroll'); ?></th>
@@ -719,7 +793,7 @@ class Spamtroll_Admin
 				<tbody>
 					<?php if (empty($logs)) : ?>
 						<tr>
-							<td colspan="8"><?php esc_html_e('No log entries found.', 'spamtroll'); ?></td>
+							<td colspan="9"><?php esc_html_e('No log entries found.', 'spamtroll'); ?></td>
 						</tr>
 					<?php else : ?>
 						<?php foreach ($logs as $log) :
@@ -730,6 +804,7 @@ class Spamtroll_Admin
 								<td><?php echo esc_html($cell('id')); ?></td>
 								<td><?php echo esc_html($cell('created_at')); ?></td>
 								<td><?php echo esc_html($cell('content_type')); ?></td>
+								<td><?php echo esc_html($cell('integration')); ?></td>
 								<td><?php echo esc_html($cell('ip_address')); ?></td>
 								<td><span class="spamtroll-badge spamtroll-badge--<?php echo esc_attr($cell('status')); ?>"><?php echo esc_html($cell('status')); ?></span></td>
 								<td><?php echo esc_html(number_format(is_numeric($log['spam_score'] ?? null) ? (float) $log['spam_score'] : 0.0, 4)); ?> <small>(<?php echo esc_html(number_format(is_numeric($log['raw_score'] ?? null) ? (float) $log['raw_score'] : 0.0, 2)); ?>)</small></td>

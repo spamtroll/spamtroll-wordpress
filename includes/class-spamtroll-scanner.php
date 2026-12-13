@@ -21,7 +21,7 @@ use Spamtroll\Sdk\Request\CheckSpamRequest;
 use Spamtroll\Sdk\Response\CheckSpamResponse;
 
 /**
- * Handles spam scanning for comments and registrations.
+ * Handles spam scanning for comments, registrations and contact forms.
  *
  * Every public entry point here is a fail-open boundary: it is called while a
  * visitor waits on a submitted form, and it must return the caller's data
@@ -41,6 +41,16 @@ class Spamtroll_Scanner
     public const CACHE_TTL = 300;
 
     public const CACHE_PREFIX = 'spamtroll_scan_';
+
+    /**
+     * API source for a contact-form submission.
+     *
+     * The same value as `CheckSpamRequest::SOURCE_CONTACT_FORM` in SDK 0.10
+     * and newer. The plugin still pins the 0.9 line, whose request object
+     * passes an arbitrary source string through, so the backend receives the
+     * identical value without forcing an SDK upgrade here.
+     */
+    public const SOURCE_CONTACT_FORM = 'contact_form';
 
     /**
      * Verdict from the last scan, carried from preprocess_comment to
@@ -281,6 +291,31 @@ class Spamtroll_Scanner
     }
 
     /**
+     * Scan one contact-form submission.
+     *
+     * The shared entry point for every form-builder adapter. It uses the same
+     * circuit breaker, latency budget, verdict cache and fail-open guarantees
+     * as comments and registrations; the only difference is the API source.
+     *
+     * The adapter, not this method, decides whether a verdict blocks the
+     * builder's submission. Forms have no moderation queue, so `moderate`
+     * reaches the visitor as an allow.
+     *
+     * @param string $content Concatenated visible text fields.
+     * @param string $ip Visitor IP, or an empty string.
+     * @param string $username Name field value, or an empty string.
+     * @param string $email Email field value, or an empty string.
+     */
+    public function scan_contact_form(string $content, string $ip, string $username, string $email): Spamtroll_Verdict
+    {
+        if ($this->should_bypass()) {
+            return Spamtroll_Verdict::allow(Spamtroll_Verdict::REASON_BYPASSED);
+        }
+
+        return $this->scan($content, self::SOURCE_CONTACT_FORM, $ip, $username, $email);
+    }
+
+    /**
      * Performs the scan and turns the API's verdict into a local action.
      *
      * This method never throws and never returns an action other than
@@ -299,7 +334,7 @@ class Spamtroll_Scanner
          * notices that scans have quietly stopped happening.
          *
          * @param Spamtroll_Verdict $verdict Action, backend status, score, symbols and reason.
-         * @param string $source `comment` or `registration`.
+         * @param string $source `comment`, `registration` or `contact_form`.
          */
         do_action('spamtroll_scan_verdict', $verdict, $source);
 

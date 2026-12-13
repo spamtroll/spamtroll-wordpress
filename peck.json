@@ -36,6 +36,7 @@
             "gmdate",
             "hrtime",
             "http",
+            "integrations",
             "json",
             "kses",
             "metabox",
@@ -84,7 +85,8 @@
             "wpdb",
             "wpdkk",
             "wpenv",
-            "wperrorstub"
+            "wperrorstub",
+            "wpforms"
         ],
         "paths": [
             "vendor",

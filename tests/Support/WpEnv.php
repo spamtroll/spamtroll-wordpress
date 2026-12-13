@@ -40,6 +40,9 @@ final class WpEnv
     /** @var list<array{hook: string, args: list<mixed>}> */
     public array $actions = [];
 
+    /** @var list<array{hook: string, priority: int, accepted_args: int}> */
+    public array $hooks = [];
+
     /** @var list<mixed> */
     private array $responses = [];
 
@@ -159,8 +162,20 @@ final class WpEnv
                 $env->actions[] = [ 'hook' => $hook, 'args' => $args ];
             },
         );
-        Functions\when('add_filter')->justReturn(true);
-        Functions\when('add_action')->justReturn(true);
+        Functions\when('add_filter')->alias(
+            static function (string $hook, $callback = null, int $priority = 10, int $accepted_args = 1) use ($env): bool {
+                unset($callback);
+                $env->hooks[] = [ 'hook' => $hook, 'priority' => $priority, 'accepted_args' => $accepted_args ];
+                return true;
+            },
+        );
+        Functions\when('add_action')->alias(
+            static function (string $hook, $callback = null, int $priority = 10, int $accepted_args = 1) use ($env): bool {
+                unset($callback);
+                $env->hooks[] = [ 'hook' => $hook, 'priority' => $priority, 'accepted_args' => $accepted_args ];
+                return true;
+            },
+        );
 
         Functions\when('wp_schedule_single_event')->alias(
             static function ($timestamp, string $hook, array $args = []) use ($env): bool {
