@@ -37,6 +37,15 @@ final class Spamtroll_Verdict
     public const ACTION_MODERATE = 'moderate';
     public const ACTION_BLOCK = 'block';
 
+    /*
+     * What each action would mean in WordPress, in the word the observation
+     * log shows a moderator: approve the comment, hold it for moderation, or
+     * move it to spam.
+     */
+    public const PROPOSAL_APPROVE = 'approve';
+    public const PROPOSAL_HOLD = 'hold';
+    public const PROPOSAL_SPAM = 'spam';
+
     public const STATUS_SAFE = CheckSpamResponse::STATUS_SAFE;
     public const STATUS_SUSPICIOUS = CheckSpamResponse::STATUS_SUSPICIOUS;
     public const STATUS_BLOCKED = CheckSpamResponse::STATUS_BLOCKED;
@@ -125,6 +134,22 @@ final class Spamtroll_Verdict
     public function is_allowed(): bool
     {
         return self::ACTION_ALLOW === $this->action;
+    }
+
+    /**
+     * What this verdict would do to a comment, in one word.
+     *
+     * Observation mode logs this instead of applying it. Keeping the mapping
+     * next to the action constants means a new action cannot be added here
+     * without a word to describe it, and the log never has to guess.
+     */
+    public function proposed_action(): string
+    {
+        return match ($this->action) {
+            self::ACTION_BLOCK => self::PROPOSAL_SPAM,
+            self::ACTION_MODERATE => self::PROPOSAL_HOLD,
+            default => self::PROPOSAL_APPROVE,
+        };
     }
 
     /**

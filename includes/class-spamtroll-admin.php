@@ -120,6 +120,7 @@ class Spamtroll_Admin
 
         add_settings_field('check_comments', __('Check Comments', 'spamtroll'), [ $this, 'render_field_check_comments' ], 'spamtroll', 'spamtroll_detection');
         add_settings_field('check_registrations', __('Check Registrations', 'spamtroll'), [ $this, 'render_field_check_registrations' ], 'spamtroll', 'spamtroll_detection');
+        add_settings_field('observation_mode', __('Observation Mode', 'spamtroll'), [ $this, 'render_field_observation_mode' ], 'spamtroll', 'spamtroll_detection');
         add_settings_field('sensitivity', __('Sensitivity', 'spamtroll'), [ $this, 'render_field_sensitivity' ], 'spamtroll', 'spamtroll_detection');
 
         // Bypass Settings section.
@@ -172,6 +173,10 @@ class Spamtroll_Admin
         $sanitized['check_registrations'] = ! empty($input['check_registrations']) ? 1 : 0;
         $sanitized['send_feedback'] = ! empty($input['send_feedback']) ? 1 : 0;
         $sanitized['trust_proxy'] = ! empty($input['trust_proxy']) ? 1 : 0;
+        // Off unless the box was ticked. An install that predates this
+        // setting has no key at all, so it keeps enforcing exactly as before
+        // until an administrator deliberately turns observation on.
+        $sanitized['observation_mode'] = ! empty($input['observation_mode']) ? 1 : 0;
 
         // The key field renders as a mask once one is saved, so an untouched
         // form posts the mask back. Treat that — and an empty box — as "leave
@@ -445,6 +450,22 @@ class Spamtroll_Admin
     }
 
     /**
+     * Render the observation-mode checkbox.
+     *
+     * Observation is a comment-only dry run. Registration blocking is an
+     * account-creation decision rather than a moderation action, so it stays
+     * enforced; the description says so rather than leaving an operator to
+     * discover it.
+     */
+    public function render_field_observation_mode(): void
+    {
+        $value = Spamtroll_Settings::int('observation_mode', 0);
+        echo '<label><input type="checkbox" name="spamtroll_settings[observation_mode]" value="1" ' . checked(1, $value, false) . ' /> '
+            . esc_html__('Log what Spamtroll would do, without changing comment moderation', 'spamtroll') . '</label>';
+        echo '<p class="description">' . esc_html__('Comments are still scanned, and the verdict, score and proposed action — approve, hold or mark as spam — appear in Logs. The comment itself is left exactly as WordPress would have handled it. User registrations are still checked and blocked as usual. Off by default.', 'spamtroll') . '</p>';
+    }
+
+    /**
      * Render sensitivity preset dropdown.
      */
     public function render_field_sensitivity(): void
@@ -518,6 +539,7 @@ class Spamtroll_Admin
 		<div class="wrap">
 			<h1><?php echo esc_html(get_admin_page_title()); ?></h1>
 			<?php $this->render_health_panel(); ?>
+			<?php $this->render_observation_panel(); ?>
 			<?php $this->render_quota_skipped_panel(); ?>
 			<form method="post" action="options.php">
 				<?php
@@ -558,6 +580,26 @@ class Spamtroll_Admin
             esc_html($described['title']),
             esc_html($described['body']),
             esc_html(trim($seen . ' ' . $status['message'])),
+        );
+    }
+
+    /**
+     * Say plainly that nothing is being enforced while observation is on.
+     *
+     * The checkbox lives halfway down the page; an administrator who turned
+     * it on weeks ago needs the current state where they will see it, before
+     * they read a log full of spam verdicts on comments that are still live.
+     */
+    private function render_observation_panel(): void
+    {
+        if (! Spamtroll_Settings::bool('observation_mode')) {
+            return;
+        }
+
+        printf(
+            '<div class="notice notice-info"><p><strong>%1$s</strong></p><p>%2$s</p></div>',
+            esc_html__('Observation mode is on', 'spamtroll'),
+            esc_html__('Comments are scanned and the verdict, score and proposed action are written to the log, but WordPress moderation is unchanged: nothing is marked as spam or held for moderation. Turn off Observation Mode to enforce Spamtroll\'s decisions again.', 'spamtroll'),
         );
     }
 
@@ -691,7 +733,20 @@ class Spamtroll_Admin
 								<td><?php echo esc_html($cell('ip_address')); ?></td>
 								<td><span class="spamtroll-badge spamtroll-badge--<?php echo esc_attr($cell('status')); ?>"><?php echo esc_html($cell('status')); ?></span></td>
 								<td><?php echo esc_html(number_format(is_numeric($log['spam_score'] ?? null) ? (float) $log['spam_score'] : 0.0, 4)); ?> <small>(<?php echo esc_html(number_format(is_numeric($log['raw_score'] ?? null) ? (float) $log['raw_score'] : 0.0, 2)); ?>)</small></td>
-								<td><?php echo esc_html($cell('action_taken')); ?></td>
+								<td>
+									<?php echo esc_html($cell('action_taken')); ?>
+									<?php if ('' !== $cell('proposed_action')) : ?>
+										<br><small>
+											<?php
+						                    printf(
+						                        /* translators: %s: action Spamtroll would have taken, e.g. "spam" */
+						                        esc_html__('Would be: %s (observation)', 'spamtroll'),
+						                        esc_html($cell('proposed_action')),
+						                    );
+									    ?>
+										</small>
+									<?php endif; ?>
+								</td>
 								<td class="spamtroll-preview"><?php echo esc_html(mb_substr($preview, 0, 80)); ?><?php echo mb_strlen($preview) > 80 ? '&hellip;' : ''; ?></td>
 							</tr>
 						<?php endforeach; ?>
@@ -704,11 +759,11 @@ class Spamtroll_Admin
 					<div class="tablenav-pages">
 						<?php
                         $pagination = paginate_links([
-						    'base' => add_query_arg('paged', '%#%', admin_url('admin.php?page=spamtroll-logs')),
-						    'format' => '',
-						    'current' => $paged,
-						    'total' => $total_pages,
-						    'type' => 'plain',
+                            'base' => add_query_arg('paged', '%#%', admin_url('admin.php?page=spamtroll-logs')),
+                            'format' => '',
+                            'current' => $paged,
+                            'total' => $total_pages,
+                            'type' => 'plain',
                         ]);
 			    echo wp_kses_post($pagination);
 			    ?>

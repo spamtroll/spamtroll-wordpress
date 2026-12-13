@@ -15,6 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Observation mode for comments. When it is on, every comment is still
+  scanned and the existing log records the verdict, the score and the action
+  Spamtroll would have taken — `approve`, `hold` or `spam` — but the comment's
+  approval status is returned unchanged. The proposed action is stored in a
+  new nullable `proposed_action` column (schema version 3), so enforcement
+  and observation rows stay distinguishable without a second log entry.
+  Existing installations default to off and keep enforcing as before;
+  switching observation off restores the selected sensitivity policy.
+  Registrations remain enforced.
+
 ## [0.2.1] - 2026-10-11
 
 - Verify installation and lifecycle against WordPress 7.1.3.

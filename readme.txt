@@ -18,6 +18,7 @@ Spamtroll checks incoming comments and registrations against the Spamtroll API a
 
 * Scans comments and user registrations
 * Acts on the API's verdict — `blocked`, `suspicious` or `safe` — rather than re-deriving one locally
+* Offers an observation mode that logs what Spamtroll would do to comments without changing WordPress moderation
 * One sensitivity preset decides only how borderline content is treated
 * Skips scanning for the user roles you trust
 * Feeds a moderator's "Spam" and "Not spam" corrections back to the API, so detection improves for your platform
@@ -29,6 +30,12 @@ Spamtroll checks incoming comments and registrations against the Spamtroll API a
 If the API cannot answer — a timeout, an outage, a rejected key, an exhausted quota — the content is allowed through unscanned. An anti-spam plugin that blocks legitimate comments during its own outage is worse than one that misses spam.
 
 A latency budget caps how long a visitor can be kept waiting, and a circuit breaker stops the plugin calling an API it already knows is down, so an outage on our side does not turn into slow comment forms on yours.
+
+= Observation mode =
+
+Turn on **Observation Mode** under Detection Settings to watch the classifier before it moderates. Comments are still scanned, and the log records the verdict, the score and the action Spamtroll would have taken — approve, hold or mark as spam — but the comment's approval status is left exactly as WordPress would have handled it. The Logs screen shows the proposal under the actual action.
+
+Observation covers comments only; registrations are still checked and blocked as usual. The setting is off by default, so existing installations keep their previous behaviour until an administrator turns it on. Switching it off restores the selected Sensitivity policy immediately.
 
 == External services ==
 
@@ -70,7 +77,14 @@ Only if you tick **Behind a proxy or CDN** under Advanced. Leave it off otherwis
 
 Change the spam threshold for your platform in the Spamtroll dashboard. The **Sensitivity** setting here only decides what this site does with the verdict — whether borderline content is published, moderated, or treated as spam.
 
+= Can I try it before it moderates anything? =
+
+Yes. Turn on **Observation Mode** under Detection Settings. Comments are scanned and the verdict, score and proposed action appear in **Spamtroll → Logs**, but WordPress moderation is unchanged. Turn it off to enforce Spamtroll's decisions again. Registrations are not covered by observation mode and are still blocked when the API says so.
+
 == Changelog ==
+
+= Unreleased =
+* Add an observation mode that logs what Spamtroll would do to comments without changing WordPress moderation; off by default, so existing sites keep their current behaviour.
 
 = 1.0.1 =
 * Prepare the first submission to the WordPress.org Plugin Directory.

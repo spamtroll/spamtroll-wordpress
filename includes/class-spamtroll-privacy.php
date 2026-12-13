@@ -174,6 +174,7 @@ final class Spamtroll_Privacy
             'status' => __('Result', 'spamtroll'),
             'spam_score' => __('Score', 'spamtroll'),
             'action_taken' => __('Action taken', 'spamtroll'),
+            'proposed_action' => __('Action Spamtroll would have taken (observation mode)', 'spamtroll'),
             'content_preview' => __('Submitted text (excerpt)', 'spamtroll'),
         ];
 

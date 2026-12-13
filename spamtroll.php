@@ -158,6 +158,7 @@ function spamtroll_activate_single_site(): void
             'timeout' => Spamtroll_Settings::DEFAULT_TIMEOUT,
             'check_comments' => 1,
             'check_registrations' => 1,
+            'observation_mode' => 0,
             'sensitivity' => Spamtroll_Action_Map::PRESET_BALANCED,
             'bypass_roles' => [ 'administrator', 'editor' ],
             'log_retention_days' => Spamtroll_Settings::DEFAULT_RETENTION_DAYS,

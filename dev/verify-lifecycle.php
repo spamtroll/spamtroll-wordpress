@@ -37,10 +37,12 @@ if ('single' === $phase) {
     update_option(Spamtroll_Settings::OPTION_KEY, $settings, false);
     $table = Spamtroll_Logger::get_table_name();
     $wpdb->query("ALTER TABLE {$table} DROP COLUMN submission_id");
+    $wpdb->query("ALTER TABLE {$table} DROP COLUMN proposed_action");
     update_option(Spamtroll_Logger::SCHEMA_OPTION, 1, false);
     Spamtroll_Logger::maybe_upgrade_schema();
     $columns = $wpdb->get_col("SHOW COLUMNS FROM {$table}");
     $assert(in_array('submission_id', $columns, true), 'In-place schema upgrade restores added column');
+    $assert(in_array('proposed_action', $columns, true), 'In-place schema upgrade restores the observation column');
     $assert($settings === Spamtroll_Settings::all(), 'Schema upgrade preserves settings');
 
     add_filter('pre_http_request', static function ($pre, $http, $url) {

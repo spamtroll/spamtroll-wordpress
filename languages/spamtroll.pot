@@ -34,6 +34,10 @@ msgstr ""
 msgid "Action"
 msgstr ""
 
+#: includes/class-spamtroll-privacy.php:177
+msgid "Action Spamtroll would have taken (observation mode)"
+msgstr ""
+
 #: includes/class-spamtroll-privacy.php:176
 msgid "Action taken"
 msgstr ""
@@ -85,6 +89,22 @@ msgid ""
 "Choose what to scan, and how borderline content is treated. The spam verdict "
 "itself is decided by the Spamtroll API using the thresholds configured for "
 "this platform in your dashboard."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:602
+msgid ""
+"Comments are scanned and the verdict, score and proposed action are written "
+"to the log, but WordPress moderation is unchanged: nothing is marked as spam "
+"or held for moderation. Turn off Observation Mode to enforce Spamtroll's "
+"decisions again."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:465
+msgid ""
+"Comments are still scanned, and the verdict, score and proposed action — "
+"approve, hold or mark as spam — appear in Logs. The comment itself is left "
+"exactly as WordPress would have handled it. User registrations are still "
+"checked and blocked as usual. Off by default."
 msgstr ""
 
 #: includes/class-spamtroll-admin.php:329
@@ -192,6 +212,10 @@ msgstr ""
 msgid "Log Retention (days)"
 msgstr ""
 
+#: includes/class-spamtroll-admin.php:464
+msgid "Log what Spamtroll would do, without changing comment moderation"
+msgstr ""
+
 #: includes/class-spamtroll-admin.php:82 includes/class-spamtroll-admin.php:83
 msgid "Logs"
 msgstr ""
@@ -210,6 +234,14 @@ msgstr ""
 
 #: includes/class-spamtroll-admin.php:680
 msgid "No log entries found."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:123
+msgid "Observation Mode"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:601
+msgid "Observation mode is on"
 msgstr ""
 
 #: includes/class-spamtroll-admin.php:413
@@ -457,6 +489,12 @@ msgid ""
 "to Spamtroll (spamtroll.io) so it can be checked for spam. Spamtroll is a "
 "third-party service; see https://spamtroll.io/privacy for how it handles "
 "that data."
+msgstr ""
+
+#. translators: %s: action Spamtroll would have taken, e.g. "spam"
+#: includes/class-spamtroll-admin.php:743
+#, php-format
+msgid "Would be: %s (observation)"
 msgstr ""
 
 #: includes/class-spamtroll-admin.php:380

@@ -14,6 +14,7 @@ request limits.
 ## Features
 
 - **Comment scanning** — automatically checks incoming comments for spam using the Spamtroll API
+- **Observation mode** — scan comments and record what Spamtroll would do without changing WordPress moderation, then switch enforcement on when you trust the verdicts
 - **Registration scanning** — blocks spam bots from creating accounts on your site
 - **The API's verdict, not a local guess** — the plugin acts on the `blocked` / `suspicious` / `safe` status the backend returns, so the thresholds you set for the platform in your Spamtroll dashboard are the thresholds your site enforces
 - **One sensitivity preset** — decides only how borderline content is treated
@@ -82,6 +83,7 @@ button checks the key that is in the box, not the one in the database.
 |---|---|---|
 | Check Comments | Enable comment spam scanning | Enabled |
 | Check Registrations | Enable registration spam scanning | Enabled |
+| Observation Mode | Log verdicts and proposed actions without changing comment moderation | Off |
 | Sensitivity | How borderline content is treated | Balanced |
 
 The API decides whether something is spam. Sensitivity only decides what this
@@ -96,6 +98,21 @@ site does about that decision:
 To make the plugin more or less aggressive about what counts as spam in the
 first place, change the spam threshold for the platform in your Spamtroll
 dashboard — the plugin follows it.
+
+#### Observation mode
+
+Turn on **Observation Mode** to watch the classifier work before it moderates
+anything. Comments are still scanned and every verdict still appears in
+**Spamtroll → Logs** with its score and the action Spamtroll would have taken
+— `approve`, `hold` or `spam` — but WordPress approval is left exactly as it
+was. The log shows the proposed action under the actual one, for example
+“allow / Would be: spam (observation)”.
+
+Observation applies to comments only. Registrations are still checked and
+blocked as usual, because rejecting an account is not a moderation action.
+The setting is off by default, and a site that has never saved it keeps
+enforcing exactly as it did before the setting existed. Turning it off restores
+the selected **Sensitivity** policy immediately.
 
 ### 3. Bypass Settings
 
@@ -124,6 +141,12 @@ bypass list. Look for that comment in **Spamtroll → Logs** and a first scan in
 the Spamtroll dashboard. To verify registration protection, submit a test
 registration while signed out and check the same log.
 
+To try the classifier without moderating anything, turn on **Observation
+Mode**, post a benign comment and one containing the test token your platform
+uses for spam, then compare the proposed actions in **Spamtroll → Logs**. Turn
+it off when you are satisfied; the next comment follows the Sensitivity policy
+again.
+
 WordPress moderators can mark comments as spam and restore them in **Comments**.
 When feedback is enabled, the plugin queues the first correction for each
 scanned comment through WP-Cron. If **Not Spam** moves a comment to Pending,
@@ -138,15 +161,16 @@ Navigate to **Spamtroll → Logs** to see all scan results. You can filter by st
 - **Suspicious** — items flagged for review
 - **Safe** — items that passed scanning
 
-Each log entry shows the date, content type, IP address, status, spam score, action taken, and a content preview.
+Each log entry shows the date, content type, IP address, status, spam score, action taken, and a content preview. In observation mode the Action column also shows the proposed action, such as “Would be: spam (observation)”.
 
 ## How It Works
 
 1. When a comment is submitted or a user registers, the plugin sends the content, IP address, username, and email to the Spamtroll API
 2. The API answers with a verdict — **blocked**, **suspicious** or **safe** — plus the raw score, the detection symbols and the threat categories
 3. The sensitivity preset turns that verdict into an action: mark as spam, hold for moderation, or publish
-4. The result is logged to the database for review, and the identifier of the scan is kept so a moderator's later correction can be fed back
-5. Identical resubmissions from the same address reuse the verdict for five minutes, so a bot replaying one payload does not burn the scan quota
+4. In observation mode that action is recorded as a proposal instead of being applied, and the comment keeps the approval status WordPress would have given it
+5. The result is logged to the database for review, and the identifier of the scan is kept so a moderator's later correction can be fed back
+6. Identical resubmissions from the same address reuse the verdict for five minutes, so a bot replaying one payload does not burn the scan quota
 
 If the API is unreachable or returns an error, the content is **always allowed
 through** (fail-open), so legitimate users are never blocked by connectivity

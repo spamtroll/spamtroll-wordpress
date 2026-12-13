@@ -126,6 +126,12 @@ class Spamtroll_Scanner
             self::$last_submission_id = $verdict->submission_id;
 
             if (Spamtroll_Verdict::REASON_SCANNED === $verdict->reason) {
+                // Observation mode is a dry run for comments only: the same
+                // scan runs and the same row is written, but `action_taken`
+                // records the no-op WordPress was left with and
+                // `proposed_action` records what the verdict asked for. One
+                // row, one scan, no second log entry to reconcile.
+                $observed = Spamtroll_Settings::bool('observation_mode');
                 $user_id = get_current_user_id();
                 Spamtroll_Logger::log([
                     'user_id' => 0 !== $user_id ? $user_id : null,
@@ -139,7 +145,8 @@ class Spamtroll_Scanner
                     'raw_score' => $verdict->raw_score,
                     'symbols' => $verdict->symbols,
                     'threat_categories' => $verdict->categories,
-                    'action_taken' => $verdict->action,
+                    'action_taken' => $observed ? Spamtroll_Verdict::ACTION_ALLOW : $verdict->action,
+                    'proposed_action' => $observed ? $verdict->proposed_action() : null,
                     'content_preview' => $content,
                 ]);
             }
@@ -181,6 +188,13 @@ class Spamtroll_Scanner
         $this->last_verdict = null;
 
         if (null === $verdict) {
+            return $approved;
+        }
+
+        // Observation mode: the scan above has already logged the verdict and
+        // the action it would have taken. WordPress is left exactly as it was,
+        // including an Akismet spam verdict and a core WP_Error.
+        if (Spamtroll_Settings::bool('observation_mode')) {
             return $approved;
         }
 

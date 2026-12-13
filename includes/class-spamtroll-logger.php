@@ -27,7 +27,7 @@ class Spamtroll_Logger
      * exists on installs created after it — and every write that mentions
      * the column fails on the rest.
      */
-    public const SCHEMA_VERSION = 2;
+    public const SCHEMA_VERSION = 3;
 
     public const SCHEMA_OPTION = 'spamtroll_db_version';
 
@@ -64,6 +64,7 @@ class Spamtroll_Logger
 			symbols TEXT DEFAULT NULL,
 			threat_categories TEXT DEFAULT NULL,
 			action_taken VARCHAR(20) NOT NULL DEFAULT 'allow',
+			proposed_action VARCHAR(20) DEFAULT NULL,
 			content_preview TEXT DEFAULT NULL,
 			feedback_sent TINYINT(1) NOT NULL DEFAULT 0,
 			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -124,11 +125,12 @@ class Spamtroll_Logger
                 'symbols' => isset($entry['symbols']) ? (wp_json_encode($entry['symbols']) ?: null) : null,
                 'threat_categories' => isset($entry['threat_categories']) ? (wp_json_encode($entry['threat_categories']) ?: null) : null,
                 'action_taken' => self::text($entry, 'action_taken', 'allow'),
+                'proposed_action' => self::text($entry, 'proposed_action', null),
                 'content_preview' => isset($entry['content_preview']) && is_scalar($entry['content_preview']) ? mb_substr(sanitize_text_field((string) $entry['content_preview']), 0, 500) : null,
                 'created_at' => current_time('mysql'),
             ];
 
-            $formats = [ '%d', '%s', '%d', '%s', '%s', '%s', '%s', '%f', '%f', '%s', '%s', '%s', '%s', '%s' ];
+            $formats = [ '%d', '%s', '%d', '%s', '%s', '%s', '%s', '%f', '%f', '%s', '%s', '%s', '%s', '%s', '%s' ];
 
             return (bool) $wpdb->insert(self::get_table_name(), $data, $formats);
         } catch (\Throwable $e) {
