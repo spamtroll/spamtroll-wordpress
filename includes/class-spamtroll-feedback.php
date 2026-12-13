@@ -29,6 +29,10 @@ use Spamtroll\Sdk\Exception\SpamtrollException;
  * Sending happens on a scheduled single event rather than inline, because
  * bulk-marking forty comments as spam must not turn into forty synchronous
  * HTTP calls inside one wp-admin request.
+ *
+ * The same queue serves the form adapters: a moderator changing a Flamingo,
+ * Jetpack Forms or Gravity Forms entry between spam and not spam is the same
+ * kind of labelled example as a comment decision.
  */
 final class Spamtroll_Feedback
 {
@@ -86,10 +90,6 @@ final class Spamtroll_Feedback
             return;
         }
 
-        if (! Spamtroll_Settings::bool('send_feedback', true)) {
-            return;
-        }
-
         $label = self::LABEL_FOR_STATUS[ (string) $new_status ] ?? null;
         if (null === $label) {
             return;
@@ -111,9 +111,30 @@ final class Spamtroll_Feedback
             return;
         }
 
-        // Claim it here rather than in the cron job: the moderator can toggle
-        // a comment several times in a row, and the backend allows only 100
-        // feedbacks per platform per day.
+        self::queue($submission_id, $label);
+    }
+
+    /**
+     * Claim and schedule one feedback item.
+     *
+     * Claiming happens here rather than in the cron job: a moderator can
+     * toggle the same item several times in a row, and the backend allows
+     * only 100 feedbacks per platform per day. The claim is what makes the
+     * first correction the only one sent.
+     *
+     * @param string $submission_id Submission the API scored.
+     * @param string $label `spam` or `ham`.
+     */
+    public static function queue(string $submission_id, string $label): void
+    {
+        if (! Spamtroll_Settings::bool('send_feedback', true)) {
+            return;
+        }
+
+        if ('' === $submission_id || ! in_array($label, [ self::LABEL_SPAM, self::LABEL_HAM ], true)) {
+            return;
+        }
+
         if (! Spamtroll_Logger::mark_feedback_sent($submission_id)) {
             return;
         }

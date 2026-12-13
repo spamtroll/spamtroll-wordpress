@@ -13,7 +13,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Refer to the [Spamtroll limits and quotas FAQ](https://spamtroll.io/faq#limits) for current scan allowances and reset times.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- Native Contact Form 7, Jetpack Forms, Gravity Forms and WPForms
+  integrations. Each builder has its own toggle, shown only while that plugin
+  is active, and every toggle defaults to off so an existing installation
+  keeps behaving exactly as before. The shared scan path sends the visible
+  text/textarea values, the email field and the name field, skips
+  hidden/password/file/consent/payment fields, reuses the scanner's circuit
+  breaker, latency budget and 300-second verdict cache, and checks a
+  submission once even if the builder fires more than one hook.
+- A builder with its own spam store files both `block` and `moderate`
+  verdicts there: Jetpack Forms uses its Feedback spam folder, Gravity Forms
+  sets the entry status to spam, and Contact Form 7 uses Flamingo's spam
+  folder when Flamingo is active. Contact Form 7 without Flamingo and WPForms
+  Lite have no persistent store, so they refuse only a `block` verdict and
+  deliver `moderate` normally. The log's `action_taken` records the action the
+  builder actually took.
+- Moderator feedback for form entries. The Flamingo inbound id, Jetpack
+  feedback post id and Gravity Forms entry id are attached to the scan row,
+  and the first spam/not-spam status change is queued through the existing
+  feedback cron when **Send moderator feedback** is enabled.
+- `spamtroll_check_submission()`, a public helper that runs a normalized field
+  list through the same fail-open path, and the
+  `spamtroll_check_form_submission` filter for replacing the returned verdict.
+  Third-party forms can use both without a native adapter.
+- An `integration` column in the scan log (schema version 4), filled for
+  contact-form rows and shown on the Logs screen. Personal-data exports include
+  it; erasure already covers those rows by email address.
+- Observation mode for comments. When it is on, every comment is still
+  scanned and the existing log records the verdict, the score and the action
+  Spamtroll would have taken — `approve`, `hold` or `spam` — but the comment's
+  approval status is returned unchanged. The proposed action is stored in a
+  new nullable `proposed_action` column (schema version 3), so enforcement
+  and observation rows stay distinguishable without a second log entry.
+  Existing installations default to off and keep enforcing as before;
+  switching observation off restores the selected sensitivity policy.
+  Registrations remain enforced, and contact forms continue to follow their
+  own integration policy while observation is on.
+
+### Changed
+
+- Contact Form 7 with Flamingo now files a `moderate` verdict in Flamingo's
+  spam folder instead of delivering it. Without Flamingo, Contact Form 7
+  behavior is unchanged.
+
+### Verified
+
+- Contact Form 7 6.2.6, Flamingo 2.6.4 and Jetpack 16.5 with Forms on
+  WordPress 7.1.5. WPForms Lite 2.0.5.3 remains covered by the T-220
+  verification. Gravity Forms is covered by the automated suite only; a live
+  licence was not available for the lab.
+
+### Upgrade notes
+
+- No database migration is required beyond the schema version 4 upgrade that
+  adds the `integration` column. Existing settings are preserved, and the new
+  Jetpack Forms and Gravity Forms toggles start off.
 
 ## [0.2.1] - 2026-10-11
 

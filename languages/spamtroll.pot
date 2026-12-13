@@ -2,70 +2,80 @@
 # This file is distributed under the MIT license.
 msgid ""
 msgstr ""
-"Project-Id-Version: Spamtroll Anti-Spam 0.2.0\n"
-"Report-Msgid-Bugs-To: https://spamtroll.io/support\n"
-"POT-Creation-Date: 2026-08-24T00:00:00+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-13T15:38:23+00:00\n"
+"Project-Id-Version: Spamtroll Anti-Spam 1.1.0\n"
+"Report-Msgid-Bugs-To: https://spamtroll.io/support\n"
 "X-Domain: spamtroll\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: spamtroll.php:5
+#: includes/class-spamtroll-privacy.php:157
+msgid "Spamtroll Anti-Spam"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: spamtroll.php:6
+#: spamtroll.php:10
+msgid "https://spamtroll.io"
+msgstr ""
+
+#. Description of the plugin
+#: spamtroll.php:7
+msgid "Real-time spam detection for comments, registrations and contact forms powered by the Spamtroll API."
+msgstr ""
+
+#. Author of the plugin
+#: spamtroll.php:9
+#: includes/class-spamtroll-admin.php:62
+#: includes/class-spamtroll-admin.php:63
+msgid "Spamtroll"
+msgstr ""
+
+#: includes/class-spamtroll-action-map.php:134
+msgid "Lenient — hold spam for moderation, publish borderline content"
+msgstr ""
+
+#: includes/class-spamtroll-action-map.php:135
+msgid "Balanced (recommended) — spam to the spam folder, borderline content to moderation"
+msgstr ""
+
+#: includes/class-spamtroll-action-map.php:136
+msgid "Strict — spam and borderline content both to the spam folder"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:73
+#: includes/class-spamtroll-admin.php:74
+#: includes/class-spamtroll-admin.php:369
+msgid "Settings"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:82
+#: includes/class-spamtroll-admin.php:83
+msgid "Logs"
+msgstr ""
 
 #: includes/class-spamtroll-admin.php:102
 msgid "API Configuration"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:107
+msgid "Enable Plugin"
 msgstr ""
 
 #: includes/class-spamtroll-admin.php:108
 msgid "API Key"
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:147
-msgid "API URL"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:296
-msgid "API returned an unexpected response."
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:673
-msgid "Action"
-msgstr ""
-
-#: includes/class-spamtroll-privacy.php:176
-msgid "Action taken"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:142
-msgid "Advanced"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:658
-msgid "All"
-msgstr ""
-
-#: includes/class-spamtroll-action-map.php:135
-msgid ""
-"Balanced (recommended) — spam to the spam folder, borderline content to "
-"moderation"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:149
-msgid "Behind a proxy or CDN"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:659
-msgid "Blocked"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:133
-msgid "Bypass Roles"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:128
-msgid "Bypass Settings"
+#: includes/class-spamtroll-admin.php:116
+msgid "Detection Settings"
 msgstr ""
 
 #: includes/class-spamtroll-admin.php:121
@@ -76,285 +86,405 @@ msgstr ""
 msgid "Check Registrations"
 msgstr ""
 
-#: includes/class-spamtroll-privacy.php:170
-msgid "Checked at"
+#: includes/class-spamtroll-admin.php:123
+msgid "Observation Mode"
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:337
-msgid ""
-"Choose what to scan, and how borderline content is treated. The spam verdict "
-"itself is decided by the Spamtroll API using the thresholds configured for "
-"this platform in your dashboard."
+#: includes/class-spamtroll-admin.php:124
+msgid "Sensitivity"
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:329
-msgid ""
-"Configure your Spamtroll API credentials. Get your API key at spamtroll.io."
+#: includes/class-spamtroll-admin.php:132
+msgid "Contact Form Integrations"
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:260
-msgid "Connection failed: "
+#: includes/class-spamtroll-admin.php:138
+msgid "Contact Form 7"
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:259
+#: includes/class-spamtroll-admin.php:142
+msgid "WPForms"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:146
+msgid "Jetpack Forms"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:150
+msgid "Gravity Forms"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:156
+msgid "Bypass Settings"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:161
+msgid "Bypass Roles"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:170
+msgid "Advanced"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:175
+msgid "API URL"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:176
+msgid "Latency budget (seconds)"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:177
+msgid "Behind a proxy or CDN"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:178
+msgid "Send moderator feedback"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:179
+msgid "Log Retention (days)"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:312
+msgid "Testing connection..."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:313
 msgid "Connection successful!"
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:293
+#: includes/class-spamtroll-admin.php:314
+msgid "Connection failed: "
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:315
+msgid "Request failed. Please try again."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:328
+msgid "Permission denied."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:347
 msgid "Connection successful! API is reachable."
 msgstr ""
 
-#: includes/class-spamtroll-health.php:189
-msgid ""
-"Content is being allowed through unchecked. If this persists, check the "
-"Spamtroll status page or contact support."
+#: includes/class-spamtroll-admin.php:350
+msgid "API returned an unexpected response."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:668
-msgid "Date"
+#: includes/class-spamtroll-admin.php:356
+msgid "Unexpected error while testing the connection."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:353
-msgid ""
-"Defaults suit almost every site. Change these only if you run a self-hosted "
-"Spamtroll instance, sit behind a proxy, or need a different log retention "
-"period."
+#: includes/class-spamtroll-admin.php:383
+msgid "Configure your Spamtroll API credentials. Get your API key at spamtroll.io."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:116
-msgid "Detection Settings"
+#: includes/class-spamtroll-admin.php:391
+msgid "Choose what to scan, and how borderline content is treated. The spam verdict itself is decided by the Spamtroll API using the thresholds configured for this platform in your dashboard."
 msgstr ""
 
-#: includes/class-spamtroll-privacy.php:173
-msgid "Email address"
+#: includes/class-spamtroll-admin.php:399
+msgid "Scan messages sent through supported contact forms. Each integration is off by default and can be enabled independently."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:107
-msgid "Enable Plugin"
+#: includes/class-spamtroll-admin.php:400
+msgid "The scan sends the visible text and textarea fields, the email address and the name. Hidden, password, file, consent and payment fields are not sent. Blocked messages are refused by the form. Suspicious messages are filed in the form's spam store when it has one (Jetpack Forms, Gravity Forms, or Contact Form 7 with Flamingo); otherwise they are sent normally because there is no moderation queue. If the API is unavailable, the message is sent unscanned."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:367
+#: includes/class-spamtroll-admin.php:408
+msgid "No supported contact form plugin is active. Install Contact Form 7, WPForms Lite, Jetpack Forms or Gravity Forms to enable an integration here."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:417
+msgid "Select user roles that bypass spam checks entirely."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:425
+msgid "Defaults suit almost every site. Change these only if you run a self-hosted Spamtroll instance, sit behind a proxy, or need a different log retention period."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:439
 msgid "Enable Spamtroll spam detection"
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:459
+#: includes/class-spamtroll-admin.php:452
+msgid "Your Spamtroll API key."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:453
+msgid "Test Connection"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:464
+msgid "Spamtroll API endpoint URL. Change only if using a self-hosted instance."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:474
+msgid "Longest a visitor may wait for the whole spam check, retries included. When the budget runs out the content is allowed through unscanned."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:484
+msgid "Read the visitor IP from X-Forwarded-For, X-Real-IP or CF-Connecting-IP"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:485
+msgid "Only tick this if the site really is behind Cloudflare, a load balancer or a reverse proxy. Anyone can send those headers, so on a directly exposed site this would let a spammer choose their own reputation."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:495
+msgid "Tell Spamtroll when a moderator marks a comment or form entry as spam or restores it"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:496
+msgid "Sends the scan identifier and your verdict — not the submitted text — so detection improves for this platform. Covers comments, Flamingo messages, Jetpack feedback and Gravity Forms entries."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:506
+msgid "Scan comments for spam"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:516
+msgid "Scan user registrations for spam"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:526
+msgid "Scan Contact Form 7 submissions for spam"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:529
+msgid "A blocked or suspicious submission is marked as spam in Contact Form 7 and filed in Flamingo's spam folder, the reason is added to its spam log, and no notification is sent. Marking it not spam in Flamingo sends the correction back to Spamtroll when moderator feedback is enabled."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:533
+msgid "A blocked submission is marked as spam in Contact Form 7, the reason is added to its spam log, and no notification is sent. Suspicious submissions are sent normally because Contact Form 7 has no spam folder; install Flamingo to file them for review."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:543
+msgid "Scan WPForms submissions for spam"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:544
+msgid "A blocked submission shows the form error and is not stored or emailed. WPForms Lite has no spam folder, so blocked messages are refused rather than filed. Safe and suspicious submissions are sent normally."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:554
+msgid "Scan Jetpack Forms submissions for spam"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:555
+msgid "A blocked or suspicious submission is filed in Jetpack's Feedback spam folder and no notification is sent. Marking it not spam sends the correction back to Spamtroll when moderator feedback is enabled. Safe submissions are sent normally."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:565
+msgid "Scan Gravity Forms submissions for spam"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:566
+msgid "A blocked or suspicious submission is marked as spam in Gravity Forms, so notifications and add-on feeds are not processed. Marking it not spam sends the correction back to Spamtroll when moderator feedback is enabled. Safe submissions are sent normally."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:581
+msgid "Log what Spamtroll would do, without changing comment moderation"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:582
+msgid "Comments are still scanned, and the verdict, score and proposed action — approve, hold or mark as spam — appear in Logs. The comment itself is left exactly as WordPress would have handled it. User registrations and contact forms are still checked and enforced as usual. Off by default."
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:597
 msgid "How aggressively to treat borderline content."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:488
-msgid ""
-"How long scan results — including IP and email addresses — are kept before "
-"the daily cleanup deletes them (1-365)."
+#: includes/class-spamtroll-admin.php:616
+msgid "Users with selected roles will bypass spam checks."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:667
-msgid "ID"
+#: includes/class-spamtroll-admin.php:626
+msgid "How long scan results — including IP and email addresses — are kept before the daily cleanup deletes them (1-365)."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:670
-msgid "IP"
-msgstr ""
-
-#: includes/class-spamtroll-privacy.php:172
-msgid "IP address"
-msgstr ""
-
-#. translators: %1$d: count of skipped scans, %2$d: window in days
-#: includes/class-spamtroll-admin.php:585
-#, php-format
-msgid ""
-"In the last %2$d days, %1$d incoming messages were allowed through without "
-"spam scanning because your Spamtroll scan quota was exhausted. They were "
-"not blocked — but they were not checked either."
-msgstr ""
-
-#. translators: %1$d current, %2$d limit, %3$s plan name
-#: includes/class-spamtroll-admin.php:593
-#, php-format
-msgid "Last reading from API: %1$d / %2$d scans on the %3$s plan."
+#: includes/class-spamtroll-admin.php:650
+msgid "Settings saved."
 msgstr ""
 
 #. translators: %s: human-readable time difference, e.g. "5 mins"
-#: includes/class-spamtroll-admin.php:550
+#: includes/class-spamtroll-admin.php:689
 #, php-format
 msgid "Last seen %s ago."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:148
-msgid "Latency budget (seconds)"
+#: includes/class-spamtroll-admin.php:718
+msgid "Observation mode is on"
 msgstr ""
 
-#: includes/class-spamtroll-action-map.php:134
-msgid "Lenient — hold spam for moderation, publish borderline content"
+#: includes/class-spamtroll-admin.php:719
+msgid "Comments are scanned and the verdict, score and proposed action are written to the log, but WordPress moderation is unchanged: nothing is marked as spam or held for moderation. Turn off Observation Mode to enforce Spamtroll's decisions again."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:151
-msgid "Log Retention (days)"
+#. translators: %1$d: count of skipped scans, %2$d: window in days
+#: includes/class-spamtroll-admin.php:744
+#, php-format
+msgid "In the last %2$d days, %1$d incoming messages were allowed through without spam scanning because your Spamtroll scan quota was exhausted. They were not blocked — but they were not checked either."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:82 includes/class-spamtroll-admin.php:83
-msgid "Logs"
+#. translators: %1$d current, %2$d limit, %3$s plan name
+#: includes/class-spamtroll-admin.php:752
+#, php-format
+msgid "Last reading from API: %1$d / %2$d scans on the %3$s plan."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:402
-msgid ""
-"Longest a visitor may wait for the whole spam check, retries included. When "
-"the budget runs out the content is allowed through unscanned."
-msgstr ""
-
-#: includes/class-spamtroll-health.php:177
-msgid ""
-"Messages are being allowed through without a spam check until the quota "
-"resets."
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:680
-msgid "No log entries found."
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:413
-msgid ""
-"Only tick this if the site really is behind Cloudflare, a load balancer or a "
-"reverse proxy. Anyone can send those headers, so on a directly exposed site "
-"this would let a spammer choose their own reputation."
-msgstr ""
-
-#: includes/class-spamtroll-health.php:223
-msgid "Open Spamtroll settings"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:607
+#: includes/class-spamtroll-admin.php:766
 msgid "Per-day breakdown"
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:274
-msgid "Permission denied."
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:674
-msgid "Preview"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:412
-msgid "Read the visitor IP from X-Forwarded-For, X-Real-IP or CF-Connecting-IP"
-msgstr ""
-
-#: includes/class-spamtroll-scanner.php:260
-msgid ""
-"Registration blocked by spam filter. Please contact the site administrator "
-"if you believe this is an error."
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:261
-msgid "Request failed. Please try again."
-msgstr ""
-
-#: includes/class-spamtroll-privacy.php:174
-msgid "Result"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:661
-msgid "Safe"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:434
-msgid "Scan comments for spam"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:444
-msgid "Scan user registrations for spam"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:672
-#: includes/class-spamtroll-privacy.php:175
-msgid "Score"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:345
-msgid "Select user roles that bypass spam checks entirely."
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:150
-msgid "Send moderator feedback"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:424
-msgid ""
-"Sends the comment identifier and your verdict — not the comment text — so "
-"detection improves for this platform."
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:123
-msgid "Sensitivity"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:73 includes/class-spamtroll-admin.php:74
-#: includes/class-spamtroll-admin.php:315
-msgid "Settings"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:512
-msgid "Settings saved."
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:615
+#: includes/class-spamtroll-admin.php:774
 msgid "Some messages were not scanned — scan quota reached"
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:62 includes/class-spamtroll-admin.php:63
-msgid "Spamtroll"
+#: includes/class-spamtroll-admin.php:778
+msgid "View scan limits"
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:392
-msgid ""
-"Spamtroll API endpoint URL. Change only if using a self-hosted instance."
-msgstr ""
-
-#: includes/class-spamtroll-privacy.php:157
-msgid "Spamtroll Anti-Spam"
-msgstr ""
-
-#. translators: %1$s: required PHP version, %2$s: running PHP version
-#: spamtroll.php:77
-#, php-format
-msgid ""
-"Spamtroll Anti-Spam needs PHP %1$s or newer. This site runs PHP %2$s, so "
-"spam scanning is switched off. Ask your host to upgrade PHP, or deactivate "
-"the plugin."
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:655
+#: includes/class-spamtroll-admin.php:814
 msgid "Spamtroll Logs"
 msgstr ""
 
-#: includes/class-spamtroll-health.php:182
-msgid "Spamtroll cannot reach the API"
+#: includes/class-spamtroll-admin.php:817
+msgid "All"
 msgstr ""
 
-#: includes/class-spamtroll-health.php:188
-msgid "Spamtroll got an unexpected answer from the API"
+#: includes/class-spamtroll-admin.php:818
+msgid "Blocked"
 msgstr ""
 
-#: includes/class-spamtroll-health.php:176
-msgid "Spamtroll has used up the scan quota"
+#: includes/class-spamtroll-admin.php:819
+msgid "Suspicious"
 msgstr ""
 
-#: includes/class-spamtroll-health.php:170
-msgid "Spamtroll hit its rate limit"
+#: includes/class-spamtroll-admin.php:820
+msgid "Safe"
 msgstr ""
 
-#: spamtroll.php:97
-msgid ""
-"Spamtroll is missing its Composer dependencies. Run \"composer install --no-"
-"dev\" in the plugin directory before activating."
+#: includes/class-spamtroll-admin.php:826
+msgid "ID"
 msgstr ""
 
-#: includes/class-spamtroll-health.php:164
+#: includes/class-spamtroll-admin.php:827
+msgid "Date"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:828
+msgid "Type"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:829
+msgid "Integration"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:830
+msgid "IP"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:831
+msgid "Status"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:832
+#: includes/class-spamtroll-privacy.php:176
+msgid "Score"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:833
+msgid "Action"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:834
+msgid "Preview"
+msgstr ""
+
+#: includes/class-spamtroll-admin.php:840
+msgid "No log entries found."
+msgstr ""
+
+#. translators: %s: action Spamtroll would have taken, e.g. "spam"
+#: includes/class-spamtroll-admin.php:862
+#, php-format
+msgid "Would be: %s (observation)"
+msgstr ""
+
+#. translators: %1$s: backend verdict, e.g. "blocked"; %2$s: raw spam score
+#: includes/class-spamtroll-contact-form-7.php:390
+#, php-format
+msgid "Spamtroll blocked this submission (verdict: %1$s, score: %2$s)."
+msgstr ""
+
+#. translators: %1$s: backend verdict, e.g. "blocked"; %2$s: raw spam score
+#: includes/class-spamtroll-gravity-forms.php:336
+#, php-format
+msgid "Spamtroll classified this entry as %1$s (score %2$s)."
+msgstr ""
+
+#: includes/class-spamtroll-health.php:160
+msgid "Spamtroll is not scanning: the API key was rejected"
+msgstr ""
+
+#: includes/class-spamtroll-health.php:161
+msgid "The API returned 401 Unauthorized. Comments and registrations are being allowed through without any spam check. Paste a valid key on the Spamtroll settings screen and use Test Connection to confirm it."
+msgstr ""
+
+#: includes/class-spamtroll-health.php:166
 msgid "Spamtroll is not scanning: access to this platform was refused"
 msgstr ""
 
-#: includes/class-spamtroll-health.php:158
-msgid "Spamtroll is not scanning: the API key was rejected"
+#: includes/class-spamtroll-health.php:167
+msgid "The API returned 403 Forbidden — the account is blocked, or this platform has been switched off in the Spamtroll dashboard. Comments and registrations are being allowed through without any spam check."
+msgstr ""
+
+#: includes/class-spamtroll-health.php:172
+msgid "Spamtroll hit its rate limit"
+msgstr ""
+
+#: includes/class-spamtroll-health.php:173
+msgid "The API returned 429 Too Many Requests. Scans are paused briefly and content is being allowed through unchecked in the meantime."
+msgstr ""
+
+#: includes/class-spamtroll-health.php:178
+msgid "Spamtroll has used up the scan quota"
+msgstr ""
+
+#: includes/class-spamtroll-health.php:179
+msgid "Messages are being allowed through without a spam check until the quota resets."
+msgstr ""
+
+#: includes/class-spamtroll-health.php:184
+msgid "Spamtroll is not scanning: the API URL redirects somewhere else"
+msgstr ""
+
+#: includes/class-spamtroll-health.php:185
+msgid "The address under Advanced → API URL answered with a redirect instead of a scan, and this plugin does not follow redirects — following one would send your API key to whatever host answered. Almost always the URL is http:// where it should be https://, or is missing or has an extra trailing segment. Fix it on the Spamtroll settings screen and press Test Connection."
+msgstr ""
+
+#: includes/class-spamtroll-health.php:190
+msgid "Spamtroll cannot reach the API"
+msgstr ""
+
+#: includes/class-spamtroll-health.php:191
+msgid "The last scan failed to connect or timed out. Content is being allowed through unchecked until the connection recovers."
+msgstr ""
+
+#: includes/class-spamtroll-health.php:196
+msgid "Spamtroll got an unexpected answer from the API"
+msgstr ""
+
+#: includes/class-spamtroll-health.php:197
+msgid "Content is being allowed through unchecked. If this persists, check the Spamtroll status page or contact support."
+msgstr ""
+
+#: includes/class-spamtroll-health.php:231
+msgid "Open Spamtroll settings"
 msgstr ""
 
 #: includes/class-spamtroll-privacy.php:60
@@ -363,102 +493,70 @@ msgstr ""
 msgid "Spamtroll spam scan log"
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:671
-msgid "Status"
+#: includes/class-spamtroll-privacy.php:146
+msgid "Suggested text for sites using Spamtroll Anti-Spam."
 msgstr ""
 
-#: includes/class-spamtroll-action-map.php:136
-msgid "Strict — spam and borderline content both to the spam folder"
+#: includes/class-spamtroll-privacy.php:148
+msgid "When you leave a comment, register an account or send a message through a contact form, this site sends the text you submitted, your IP address, your email address and your chosen username or name to Spamtroll (spamtroll.io) so it can be checked for spam. Spamtroll is a third-party service; see https://spamtroll.io/privacy for how it handles that data."
+msgstr ""
+
+#. translators: %d: number of days scan results are kept
+#: includes/class-spamtroll-privacy.php:152
+#, php-format
+msgid "The result of each check — the score, the reason codes, your IP address, your email address and a short excerpt of the submitted text — is stored on this site for %d days and then deleted automatically."
+msgstr ""
+
+#: includes/class-spamtroll-privacy.php:170
+msgid "Checked at"
 msgstr ""
 
 #: includes/class-spamtroll-privacy.php:171
 msgid "Submission type"
 msgstr ""
 
+#: includes/class-spamtroll-privacy.php:172
+msgid "Form integration"
+msgstr ""
+
+#: includes/class-spamtroll-privacy.php:173
+msgid "IP address"
+msgstr ""
+
+#: includes/class-spamtroll-privacy.php:174
+msgid "Email address"
+msgstr ""
+
+#: includes/class-spamtroll-privacy.php:175
+msgid "Result"
+msgstr ""
+
 #: includes/class-spamtroll-privacy.php:177
+msgid "Action taken"
+msgstr ""
+
+#: includes/class-spamtroll-privacy.php:178
+msgid "Action Spamtroll would have taken (observation mode)"
+msgstr ""
+
+#: includes/class-spamtroll-privacy.php:179
 msgid "Submitted text (excerpt)"
 msgstr ""
 
-#: includes/class-spamtroll-privacy.php:146
-msgid "Suggested text for sites using Spamtroll Anti-Spam."
+#: includes/class-spamtroll-scanner.php:284
+msgid "Registration blocked by spam filter. Please contact the site administrator if you believe this is an error."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:660
-msgid "Suspicious"
+#: includes/class-spamtroll-wpforms.php:253
+msgid "Your message was flagged as spam and was not sent. If you believe this is a mistake, please contact the site administrator."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:423
-msgid "Tell Spamtroll when a moderator marks a comment as spam or restores it"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:381
-msgid "Test Connection"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:258
-msgid "Testing connection..."
-msgstr ""
-
-#: includes/class-spamtroll-health.php:159
-msgid ""
-"The API returned 401 Unauthorized. Comments and registrations are being "
-"allowed through without any spam check. Paste a valid key on the Spamtroll "
-"settings screen and use Test Connection to confirm it."
-msgstr ""
-
-#: includes/class-spamtroll-health.php:165
-msgid ""
-"The API returned 403 Forbidden — the account is blocked, or this platform "
-"has been switched off in the Spamtroll dashboard. Comments and registrations "
-"are being allowed through without any spam check."
-msgstr ""
-
-#: includes/class-spamtroll-health.php:171
-msgid ""
-"The API returned 429 Too Many Requests. Scans are paused briefly and content "
-"is being allowed through unchecked in the meantime."
-msgstr ""
-
-#: includes/class-spamtroll-health.php:183
-msgid ""
-"The last scan failed to connect or timed out. Content is being allowed "
-"through unchecked until the connection recovers."
-msgstr ""
-
-#. translators: %d: number of days scan results are kept
-#: includes/class-spamtroll-privacy.php:152
+#. translators: %1$s: required PHP version, %2$s: running PHP version
+#: spamtroll.php:77
 #, php-format
-msgid ""
-"The result of each check — the score, the reason codes, your IP address, "
-"your email address and a short excerpt of the submitted text — is stored on "
-"this site for %d days and then deleted automatically."
+msgid "Spamtroll Anti-Spam needs PHP %1$s or newer. This site runs PHP %2$s, so spam scanning is switched off. Ask your host to upgrade PHP, or deactivate the plugin."
 msgstr ""
 
-#: includes/class-spamtroll-admin.php:669
-msgid "Type"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:302
-msgid "Unexpected error while testing the connection."
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:619
-msgid "View scan limits"
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:478
-msgid "Users with selected roles will bypass spam checks."
-msgstr ""
-
-#: includes/class-spamtroll-privacy.php:148
-msgid ""
-"When you leave a comment or register an account, this site sends the text "
-"you submitted, your IP address, your email address and your chosen username "
-"to Spamtroll (spamtroll.io) so it can be checked for spam. Spamtroll is a "
-"third-party service; see https://spamtroll.io/privacy for how it handles "
-"that data."
-msgstr ""
-
-#: includes/class-spamtroll-admin.php:380
-msgid "Your Spamtroll API key."
+#: spamtroll.php:97
+msgid "Spamtroll is missing its Composer dependencies. Run \"composer install --no-dev\" in the plugin directory before activating."
 msgstr ""

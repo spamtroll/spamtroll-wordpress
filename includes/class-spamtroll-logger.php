@@ -27,7 +27,7 @@ class Spamtroll_Logger
      * exists on installs created after it — and every write that mentions
      * the column fails on the rest.
      */
-    public const SCHEMA_VERSION = 2;
+    public const SCHEMA_VERSION = 4;
 
     public const SCHEMA_OPTION = 'spamtroll_db_version';
 
@@ -54,6 +54,7 @@ class Spamtroll_Logger
 			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
 			user_id BIGINT(20) UNSIGNED DEFAULT NULL,
 			content_type VARCHAR(50) NOT NULL DEFAULT '',
+			integration VARCHAR(50) DEFAULT NULL,
 			content_id BIGINT(20) UNSIGNED DEFAULT NULL,
 			submission_id VARCHAR(36) DEFAULT NULL,
 			ip_address VARCHAR(46) DEFAULT NULL,
@@ -64,6 +65,7 @@ class Spamtroll_Logger
 			symbols TEXT DEFAULT NULL,
 			threat_categories TEXT DEFAULT NULL,
 			action_taken VARCHAR(20) NOT NULL DEFAULT 'allow',
+			proposed_action VARCHAR(20) DEFAULT NULL,
 			content_preview TEXT DEFAULT NULL,
 			feedback_sent TINYINT(1) NOT NULL DEFAULT 0,
 			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -114,6 +116,7 @@ class Spamtroll_Logger
             $data = [
                 'user_id' => isset($entry['user_id']) && is_scalar($entry['user_id']) ? absint($entry['user_id']) : null,
                 'content_type' => self::text($entry, 'content_type', ''),
+                'integration' => self::text($entry, 'integration', null),
                 'content_id' => isset($entry['content_id']) && is_scalar($entry['content_id']) ? absint($entry['content_id']) : null,
                 'submission_id' => self::text($entry, 'submission_id', null),
                 'ip_address' => self::text($entry, 'ip_address', null),
@@ -124,11 +127,12 @@ class Spamtroll_Logger
                 'symbols' => isset($entry['symbols']) ? (wp_json_encode($entry['symbols']) ?: null) : null,
                 'threat_categories' => isset($entry['threat_categories']) ? (wp_json_encode($entry['threat_categories']) ?: null) : null,
                 'action_taken' => self::text($entry, 'action_taken', 'allow'),
+                'proposed_action' => self::text($entry, 'proposed_action', null),
                 'content_preview' => isset($entry['content_preview']) && is_scalar($entry['content_preview']) ? mb_substr(sanitize_text_field((string) $entry['content_preview']), 0, 500) : null,
                 'created_at' => current_time('mysql'),
             ];
 
-            $formats = [ '%d', '%s', '%d', '%s', '%s', '%s', '%s', '%f', '%f', '%s', '%s', '%s', '%s', '%s' ];
+            $formats = [ '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%f', '%f', '%s', '%s', '%s', '%s', '%s', '%s' ];
 
             return (bool) $wpdb->insert(self::get_table_name(), $data, $formats);
         } catch (\Throwable $e) {
@@ -161,6 +165,55 @@ class Spamtroll_Logger
             [ '%d' ],
             [ '%s' ],
         );
+    }
+
+    /**
+     * Attach a form builder's entry id to the scan row.
+     *
+     * A form adapter scans before the builder saves the entry, so the id
+     * cannot be written at scan time. The builder fires an action after the
+     * save; this method ties the two together. `integration` separates
+     * builders whose entry ids come from different tables and may collide.
+     */
+    public static function attach_form_entry(string $integration, int $content_id, ?string $submission_id): bool
+    {
+        global $wpdb;
+
+        if ($content_id <= 0 || null === $submission_id || '' === $submission_id) {
+            return false;
+        }
+
+        return (bool) $wpdb->update(
+            self::get_table_name(),
+            [ 'content_id' => $content_id ],
+            [
+                'submission_id' => $submission_id,
+                'content_type' => 'contact_form',
+                'integration' => $integration,
+            ],
+            [ '%d' ],
+            [ '%s', '%s', '%s' ],
+        );
+    }
+
+    /**
+     * The submission the API assigned to a form entry, or null.
+     */
+    public static function submission_id_for_form(string $integration, int $content_id): ?string
+    {
+        global $wpdb;
+        $table_name = self::get_table_name();
+
+        $value = $wpdb->get_var(
+            $wpdb->prepare(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                "SELECT submission_id FROM {$table_name} WHERE content_id = %d AND content_type = 'contact_form' AND integration = %s AND submission_id IS NOT NULL ORDER BY id DESC LIMIT 1",
+                $content_id,
+                $integration,
+            ),
+        );
+
+        return is_string($value) && '' !== $value ? $value : null;
     }
 
     /**

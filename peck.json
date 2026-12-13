@@ -32,10 +32,13 @@
             "ext",
             "fakehttpclient",
             "fakewpdb",
+            "flamingo",
             "gdpr",
             "gmdate",
             "hrtime",
             "http",
+            "integrations",
+            "jetpack",
             "json",
             "kses",
             "metabox",
@@ -81,10 +84,13 @@
             "wordpress",
             "wp",
             "wpautop",
+            "wpcf",
+            "wpcf7",
             "wpdb",
             "wpdkk",
             "wpenv",
-            "wperrorstub"
+            "wperrorstub",
+            "wpforms"
         ],
         "paths": [
             "vendor",

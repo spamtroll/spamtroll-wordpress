@@ -120,7 +120,35 @@ class Spamtroll_Admin
 
         add_settings_field('check_comments', __('Check Comments', 'spamtroll'), [ $this, 'render_field_check_comments' ], 'spamtroll', 'spamtroll_detection');
         add_settings_field('check_registrations', __('Check Registrations', 'spamtroll'), [ $this, 'render_field_check_registrations' ], 'spamtroll', 'spamtroll_detection');
+        add_settings_field('observation_mode', __('Observation Mode', 'spamtroll'), [ $this, 'render_field_observation_mode' ], 'spamtroll', 'spamtroll_detection');
         add_settings_field('sensitivity', __('Sensitivity', 'spamtroll'), [ $this, 'render_field_sensitivity' ], 'spamtroll', 'spamtroll_detection');
+
+        // Form integrations. A toggle only exists while its builder is
+        // active: showing "Scan Contact Form 7" on a site that does not have
+        // Contact Form 7 invites an administrator to enable protection that
+        // cannot run.
+        add_settings_section(
+            'spamtroll_forms',
+            __('Contact Form Integrations', 'spamtroll'),
+            [ $this, 'render_section_forms' ],
+            'spamtroll',
+        );
+
+        if (Spamtroll_Forms::contact_form_7_active()) {
+            add_settings_field('check_contact_form_7', __('Contact Form 7', 'spamtroll'), [ $this, 'render_field_check_contact_form_7' ], 'spamtroll', 'spamtroll_forms');
+        }
+
+        if (Spamtroll_Forms::wpforms_active()) {
+            add_settings_field('check_wpforms', __('WPForms', 'spamtroll'), [ $this, 'render_field_check_wpforms' ], 'spamtroll', 'spamtroll_forms');
+        }
+
+        if (Spamtroll_Forms::jetpack_active()) {
+            add_settings_field('check_jetpack', __('Jetpack Forms', 'spamtroll'), [ $this, 'render_field_check_jetpack' ], 'spamtroll', 'spamtroll_forms');
+        }
+
+        if (Spamtroll_Forms::gravity_forms_active()) {
+            add_settings_field('check_gravity_forms', __('Gravity Forms', 'spamtroll'), [ $this, 'render_field_check_gravity_forms' ], 'spamtroll', 'spamtroll_forms');
+        }
 
         // Bypass Settings section.
         add_settings_section(
@@ -170,8 +198,34 @@ class Spamtroll_Admin
         $sanitized['enabled'] = ! empty($input['enabled']) ? 1 : 0;
         $sanitized['check_comments'] = ! empty($input['check_comments']) ? 1 : 0;
         $sanitized['check_registrations'] = ! empty($input['check_registrations']) ? 1 : 0;
+
+        // The form toggles are rendered only while their builder is active.
+        // When it is not, a missing POST key means "the field was not on the
+        // form", not "the administrator unticked it", so the stored value is
+        // kept. An install that has never had either builder keeps the
+        // default 0 without a key ever being written.
+        $form_settings = [
+            'check_contact_form_7' => Spamtroll_Forms::contact_form_7_active(),
+            'check_wpforms' => Spamtroll_Forms::wpforms_active(),
+            'check_jetpack' => Spamtroll_Forms::jetpack_active(),
+            'check_gravity_forms' => Spamtroll_Forms::gravity_forms_active(),
+        ];
+
+        foreach ($form_settings as $form_setting => $active) {
+            if ($active) {
+                $sanitized[ $form_setting ] = ! empty($input[ $form_setting ]) ? 1 : 0;
+            } else {
+                $stored_value = $stored[ $form_setting ] ?? 0;
+                $sanitized[ $form_setting ] = is_numeric($stored_value) ? ((int) $stored_value !== 0 ? 1 : 0) : 0;
+            }
+        }
+
         $sanitized['send_feedback'] = ! empty($input['send_feedback']) ? 1 : 0;
         $sanitized['trust_proxy'] = ! empty($input['trust_proxy']) ? 1 : 0;
+        // Off unless the box was ticked. An install that predates this
+        // setting has no key at all, so it keeps enforcing exactly as before
+        // until an administrator deliberately turns observation on.
+        $sanitized['observation_mode'] = ! empty($input['observation_mode']) ? 1 : 0;
 
         // The key field renders as a mask once one is saved, so an untouched
         // form posts the mask back. Treat that — and an empty box — as "leave
@@ -338,6 +392,24 @@ class Spamtroll_Admin
     }
 
     /**
+     * Render the contact-form integrations section description.
+     */
+    public function render_section_forms(): void
+    {
+        echo '<p>' . esc_html__('Scan messages sent through supported contact forms. Each integration is off by default and can be enabled independently.', 'spamtroll') . '</p>';
+        echo '<p class="description">' . esc_html__('The scan sends the visible text and textarea fields, the email address and the name. Hidden, password, file, consent and payment fields are not sent. Blocked messages are refused by the form. Suspicious messages are filed in the form\'s spam store when it has one (Jetpack Forms, Gravity Forms, or Contact Form 7 with Flamingo); otherwise they are sent normally because there is no moderation queue. If the API is unavailable, the message is sent unscanned.', 'spamtroll') . '</p>';
+
+        if (
+            ! Spamtroll_Forms::contact_form_7_active()
+            && ! Spamtroll_Forms::wpforms_active()
+            && ! Spamtroll_Forms::jetpack_active()
+            && ! Spamtroll_Forms::gravity_forms_active()
+        ) {
+            echo '<p class="description">' . esc_html__('No supported contact form plugin is active. Install Contact Form 7, WPForms Lite, Jetpack Forms or Gravity Forms to enable an integration here.', 'spamtroll') . '</p>';
+        }
+    }
+
+    /**
      * Render bypass section description.
      */
     public function render_section_bypass(): void
@@ -420,8 +492,8 @@ class Spamtroll_Admin
     {
         $value = Spamtroll_Settings::int('send_feedback', 1);
         echo '<label><input type="checkbox" name="spamtroll_settings[send_feedback]" value="1" ' . checked(1, $value, false) . ' /> '
-            . esc_html__('Tell Spamtroll when a moderator marks a comment as spam or restores it', 'spamtroll') . '</label>';
-        echo '<p class="description">' . esc_html__('Sends the comment identifier and your verdict — not the comment text — so detection improves for this platform.', 'spamtroll') . '</p>';
+            . esc_html__('Tell Spamtroll when a moderator marks a comment or form entry as spam or restores it', 'spamtroll') . '</label>';
+        echo '<p class="description">' . esc_html__('Sends the scan identifier and your verdict — not the submitted text — so detection improves for this platform. Covers comments, Flamingo messages, Jetpack feedback and Gravity Forms entries.', 'spamtroll') . '</p>';
     }
 
     /**
@@ -442,6 +514,72 @@ class Spamtroll_Admin
         $value = Spamtroll_Settings::int('check_registrations', 1);
         echo '<label><input type="checkbox" name="spamtroll_settings[check_registrations]" value="1" ' . checked(1, $value, false) . ' /> '
             . esc_html__('Scan user registrations for spam', 'spamtroll') . '</label>';
+    }
+
+    /**
+     * Render the Contact Form 7 toggle.
+     */
+    public function render_field_check_contact_form_7(): void
+    {
+        $value = Spamtroll_Settings::int('check_contact_form_7', 0);
+        echo '<label><input type="checkbox" name="spamtroll_settings[check_contact_form_7]" value="1" ' . checked(1, $value, false) . ' /> '
+            . esc_html__('Scan Contact Form 7 submissions for spam', 'spamtroll') . '</label>';
+
+        if (Spamtroll_Forms::flamingo_active()) {
+            echo '<p class="description">' . esc_html__('A blocked or suspicious submission is marked as spam in Contact Form 7 and filed in Flamingo\'s spam folder, the reason is added to its spam log, and no notification is sent. Marking it not spam in Flamingo sends the correction back to Spamtroll when moderator feedback is enabled.', 'spamtroll') . '</p>';
+            return;
+        }
+
+        echo '<p class="description">' . esc_html__('A blocked submission is marked as spam in Contact Form 7, the reason is added to its spam log, and no notification is sent. Suspicious submissions are sent normally because Contact Form 7 has no spam folder; install Flamingo to file them for review.', 'spamtroll') . '</p>';
+    }
+
+    /**
+     * Render the WPForms toggle.
+     */
+    public function render_field_check_wpforms(): void
+    {
+        $value = Spamtroll_Settings::int('check_wpforms', 0);
+        echo '<label><input type="checkbox" name="spamtroll_settings[check_wpforms]" value="1" ' . checked(1, $value, false) . ' /> '
+            . esc_html__('Scan WPForms submissions for spam', 'spamtroll') . '</label>';
+        echo '<p class="description">' . esc_html__('A blocked submission shows the form error and is not stored or emailed. WPForms Lite has no spam folder, so blocked messages are refused rather than filed. Safe and suspicious submissions are sent normally.', 'spamtroll') . '</p>';
+    }
+
+    /**
+     * Render the Jetpack Forms toggle.
+     */
+    public function render_field_check_jetpack(): void
+    {
+        $value = Spamtroll_Settings::int('check_jetpack', 0);
+        echo '<label><input type="checkbox" name="spamtroll_settings[check_jetpack]" value="1" ' . checked(1, $value, false) . ' /> '
+            . esc_html__('Scan Jetpack Forms submissions for spam', 'spamtroll') . '</label>';
+        echo '<p class="description">' . esc_html__('A blocked or suspicious submission is filed in Jetpack\'s Feedback spam folder and no notification is sent. Marking it not spam sends the correction back to Spamtroll when moderator feedback is enabled. Safe submissions are sent normally.', 'spamtroll') . '</p>';
+    }
+
+    /**
+     * Render the Gravity Forms toggle.
+     */
+    public function render_field_check_gravity_forms(): void
+    {
+        $value = Spamtroll_Settings::int('check_gravity_forms', 0);
+        echo '<label><input type="checkbox" name="spamtroll_settings[check_gravity_forms]" value="1" ' . checked(1, $value, false) . ' /> '
+            . esc_html__('Scan Gravity Forms submissions for spam', 'spamtroll') . '</label>';
+        echo '<p class="description">' . esc_html__('A blocked or suspicious submission is marked as spam in Gravity Forms, so notifications and add-on feeds are not processed. Marking it not spam sends the correction back to Spamtroll when moderator feedback is enabled. Safe submissions are sent normally.', 'spamtroll') . '</p>';
+    }
+
+    /**
+     * Render the observation-mode checkbox.
+     *
+     * Observation is a comment-only dry run. Registration blocking is an
+     * account-creation decision rather than a moderation action, so it stays
+     * enforced; the description says so rather than leaving an operator to
+     * discover it.
+     */
+    public function render_field_observation_mode(): void
+    {
+        $value = Spamtroll_Settings::int('observation_mode', 0);
+        echo '<label><input type="checkbox" name="spamtroll_settings[observation_mode]" value="1" ' . checked(1, $value, false) . ' /> '
+            . esc_html__('Log what Spamtroll would do, without changing comment moderation', 'spamtroll') . '</label>';
+        echo '<p class="description">' . esc_html__('Comments are still scanned, and the verdict, score and proposed action — approve, hold or mark as spam — appear in Logs. The comment itself is left exactly as WordPress would have handled it. User registrations and contact forms are still checked and enforced as usual. Off by default.', 'spamtroll') . '</p>';
     }
 
     /**
@@ -518,6 +656,7 @@ class Spamtroll_Admin
 		<div class="wrap">
 			<h1><?php echo esc_html(get_admin_page_title()); ?></h1>
 			<?php $this->render_health_panel(); ?>
+			<?php $this->render_observation_panel(); ?>
 			<?php $this->render_quota_skipped_panel(); ?>
 			<form method="post" action="options.php">
 				<?php
@@ -558,6 +697,26 @@ class Spamtroll_Admin
             esc_html($described['title']),
             esc_html($described['body']),
             esc_html(trim($seen . ' ' . $status['message'])),
+        );
+    }
+
+    /**
+     * Say plainly that nothing is being enforced while observation is on.
+     *
+     * The checkbox lives halfway down the page; an administrator who turned
+     * it on weeks ago needs the current state where they will see it, before
+     * they read a log full of spam verdicts on comments that are still live.
+     */
+    private function render_observation_panel(): void
+    {
+        if (! Spamtroll_Settings::bool('observation_mode')) {
+            return;
+        }
+
+        printf(
+            '<div class="notice notice-info"><p><strong>%1$s</strong></p><p>%2$s</p></div>',
+            esc_html__('Observation mode is on', 'spamtroll'),
+            esc_html__('Comments are scanned and the verdict, score and proposed action are written to the log, but WordPress moderation is unchanged: nothing is marked as spam or held for moderation. Turn off Observation Mode to enforce Spamtroll\'s decisions again.', 'spamtroll'),
         );
     }
 
@@ -667,6 +826,7 @@ class Spamtroll_Admin
 						<th style="width:50px;"><?php esc_html_e('ID', 'spamtroll'); ?></th>
 						<th><?php esc_html_e('Date', 'spamtroll'); ?></th>
 						<th><?php esc_html_e('Type', 'spamtroll'); ?></th>
+						<th><?php esc_html_e('Integration', 'spamtroll'); ?></th>
 						<th><?php esc_html_e('IP', 'spamtroll'); ?></th>
 						<th><?php esc_html_e('Status', 'spamtroll'); ?></th>
 						<th><?php esc_html_e('Score', 'spamtroll'); ?></th>
@@ -677,7 +837,7 @@ class Spamtroll_Admin
 				<tbody>
 					<?php if (empty($logs)) : ?>
 						<tr>
-							<td colspan="8"><?php esc_html_e('No log entries found.', 'spamtroll'); ?></td>
+							<td colspan="9"><?php esc_html_e('No log entries found.', 'spamtroll'); ?></td>
 						</tr>
 					<?php else : ?>
 						<?php foreach ($logs as $log) :
@@ -688,10 +848,24 @@ class Spamtroll_Admin
 								<td><?php echo esc_html($cell('id')); ?></td>
 								<td><?php echo esc_html($cell('created_at')); ?></td>
 								<td><?php echo esc_html($cell('content_type')); ?></td>
+								<td><?php echo esc_html($cell('integration')); ?></td>
 								<td><?php echo esc_html($cell('ip_address')); ?></td>
 								<td><span class="spamtroll-badge spamtroll-badge--<?php echo esc_attr($cell('status')); ?>"><?php echo esc_html($cell('status')); ?></span></td>
 								<td><?php echo esc_html(number_format(is_numeric($log['spam_score'] ?? null) ? (float) $log['spam_score'] : 0.0, 4)); ?> <small>(<?php echo esc_html(number_format(is_numeric($log['raw_score'] ?? null) ? (float) $log['raw_score'] : 0.0, 2)); ?>)</small></td>
-								<td><?php echo esc_html($cell('action_taken')); ?></td>
+								<td>
+									<?php echo esc_html($cell('action_taken')); ?>
+									<?php if ('' !== $cell('proposed_action')) : ?>
+										<br><small>
+											<?php
+						                    printf(
+						                        /* translators: %s: action Spamtroll would have taken, e.g. "spam" */
+						                        esc_html__('Would be: %s (observation)', 'spamtroll'),
+						                        esc_html($cell('proposed_action')),
+						                    );
+									    ?>
+										</small>
+									<?php endif; ?>
+								</td>
 								<td class="spamtroll-preview"><?php echo esc_html(mb_substr($preview, 0, 80)); ?><?php echo mb_strlen($preview) > 80 ? '&hellip;' : ''; ?></td>
 							</tr>
 						<?php endforeach; ?>
@@ -704,11 +878,11 @@ class Spamtroll_Admin
 					<div class="tablenav-pages">
 						<?php
                         $pagination = paginate_links([
-						    'base' => add_query_arg('paged', '%#%', admin_url('admin.php?page=spamtroll-logs')),
-						    'format' => '',
-						    'current' => $paged,
-						    'total' => $total_pages,
-						    'type' => 'plain',
+                            'base' => add_query_arg('paged', '%#%', admin_url('admin.php?page=spamtroll-logs')),
+                            'format' => '',
+                            'current' => $paged,
+                            'total' => $total_pages,
+                            'type' => 'plain',
                         ]);
 			    echo wp_kses_post($pagination);
 			    ?>
