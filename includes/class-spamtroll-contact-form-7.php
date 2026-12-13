@@ -52,12 +52,21 @@ final class Spamtroll_Contact_Form_7
      * spend a request to reinforce a decision that has already been made, and
      * an allow here could not undo it anyway.
      *
+     * Older CF7 releases pass only `$spam`; the singleton lookup keeps those
+     * versions working instead of raising an ArgumentCountError on every
+     * submission. The documented minimum is the first release that passes
+     * the submission as the second argument.
+     *
      * @param bool $spam Whether CF7 already considers the submission spam.
-     * @param object $submission The `WPCF7_Submission` being processed.
+     * @param object|null $submission The `WPCF7_Submission` being processed.
      */
-    public function filter_spam($spam, $submission): bool
+    public function filter_spam($spam, $submission = null): bool
     {
         $spam = (bool) $spam;
+
+        if (! is_object($submission)) {
+            $submission = self::current_submission();
+        }
 
         if ($spam || ! is_object($submission)) {
             return $spam;
@@ -247,6 +256,21 @@ final class Spamtroll_Contact_Form_7
         }
 
         return is_scalar($value) ? trim((string) $value) : '';
+    }
+
+    /**
+     * The submission CF7 is currently processing, for releases that do not
+     * pass it to `wpcf7_spam`.
+     */
+    private static function current_submission(): ?object
+    {
+        if (! class_exists('WPCF7_Submission') || ! method_exists('WPCF7_Submission', 'get_instance')) {
+            return null;
+        }
+
+        $submission = \WPCF7_Submission::get_instance();
+
+        return is_object($submission) ? $submission : null;
     }
 
     /**

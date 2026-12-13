@@ -67,6 +67,12 @@ if (! class_exists('WPCF7_ContactForm')) {
 if (! class_exists('WPCF7_Submission')) {
     final class WPCF7_Submission
     {
+        public static function get_instance(?WPCF7_ContactForm $contact_form = null, $options = ''): ?WPCF7_Submission
+        {
+            unset($contact_form, $options);
+            return null;
+        }
+
         /**
          * @return array<string, mixed>
          */
